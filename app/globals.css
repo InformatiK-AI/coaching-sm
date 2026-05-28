@@ -119,20 +119,35 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .gradient-hero {
-  background: linear-gradient(160deg, #001430 0%, #002A7A 30%, var(--sii-primary) 60%, #005FDB 85%, var(--sii-secondary) 100%);
+  /* LIGHT: aireado, azul muy claro */
+  background: linear-gradient(160deg, #F0F7FF 0%, #DCEBFF 32%, #E8F4FF 62%, #F5FAFF 100%);
   position: relative;
   overflow: hidden;
 }
 
-/* ─── Text gradient (vibrant — WCAG AA on dark bg) ───────────────── */
+.dark .gradient-hero {
+  /* DARK: gradiente profundo de marca */
+  background: linear-gradient(160deg, #001430 0%, #002A7A 30%, var(--sii-primary) 60%, #005FDB 85%, var(--sii-secondary) 100%);
+}
+
+/* ─── Text gradient (WCAG AA en ambos temas) ─────────────────────── */
 
 .text-gradient {
-  background: linear-gradient(135deg, #FFFFFF 0%, #67E8F9 45%, #3B82F6 100%);
+  /* LIGHT: azules saturados sobre fondo claro */
+  background: linear-gradient(135deg, #003DA5 0%, #0369A1 45%, #7C3AED 100%);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   animation: gradient-shimmer 6s ease infinite;
+}
+
+.dark .text-gradient {
+  /* DARK: claros vibrantes sobre fondo oscuro */
+  background: linear-gradient(135deg, #FFFFFF 0%, #67E8F9 45%, #3B82F6 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 /* ─── Ambient glow orbs (decorative hero background) ─────────────── */
@@ -184,6 +199,10 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: rgba(3, 61, 105, 0.7);
+}
+
+.dark .section-label {
   color: rgba(255, 255, 255, 0.8);
 }
 
@@ -193,10 +212,18 @@ h1, h2, h3, h4, h5, h6 {
   flex: 1;
   max-width: 80px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(103,232,249,0.4));
+  background: linear-gradient(90deg, transparent, rgba(3,105,161,0.35));
 }
 
 .section-label::after {
+  background: linear-gradient(90deg, rgba(3,105,161,0.35), transparent);
+}
+
+.dark .section-label::before {
+  background: linear-gradient(90deg, transparent, rgba(103,232,249,0.4));
+}
+
+.dark .section-label::after {
   background: linear-gradient(90deg, rgba(103,232,249,0.4), transparent);
 }
 
@@ -229,6 +256,19 @@ h1, h2, h3, h4, h5, h6 {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Glass del hero — claro en light, profundo en dark (toggle-aware) */
+.glass-hero {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(3, 61, 165, 0.12);
+}
+
+.dark .glass-hero {
+  background: rgba(0, 20, 80, 0.25);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* ─── Misc utilities ─────────────────────────────────────────────── */

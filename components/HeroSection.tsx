@@ -51,7 +51,7 @@ const timelineItems = [
 ];
 
 const stats = [
-  { label: 'Prompts listos para usar', value: '41', icono: <Sparkles size={16} />, accent: '#67E8F9' },
+  { label: 'Prompts listos para usar', value: '41', icono: <Sparkles size={16} />, accent: '#0891B2' },
   { label: 'Ceremonias cubiertas', value: '6', icono: <CalendarDays size={16} />, accent: '#3B82F6' },
   { label: 'Duración de la sesión', value: '1h', icono: <Clock size={16} />, accent: '#F97316' },
   { label: 'Perfiles Scrum Master', value: '3', icono: <Users size={16} />, accent: '#7C3AED' },
@@ -76,25 +76,25 @@ export default function HeroSection() {
       <div className="hero-orb hero-orb-3" aria-hidden="true" />
 
       {/* Navbar */}
-      <header className="sticky top-0 z-40 glass-dark border-b border-white/10">
+      <header className="sticky top-0 z-40 glass-hero border-b border-sii-primary/10 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Image
             src="/logoSiiGroupChile_azul_fondoTransparente 2.png"
             alt="SII Group Chile"
             width={180}
             height={60}
-            className="h-10 w-auto object-contain md:h-12 brightness-0 invert"
+            className="h-10 w-auto object-contain md:h-12 dark:brightness-0 dark:invert"
             priority
           />
-          <span className="text-xs text-white/70 hidden sm:block tracking-wide">
+          <span className="text-xs text-slate-600 dark:text-white/70 hidden sm:block tracking-wide">
             Coaching Scrum Master + GitHub Copilot
           </span>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5">
-              <GitBranch size={14} className="text-[#67E8F9]" />
-              <span className="text-xs text-white/75 hidden sm:block font-medium">GitHub Copilot</span>
+            <div className="flex items-center gap-2 bg-sii-primary/5 border border-sii-primary/15 dark:bg-white/5 dark:border-white/10 rounded-full px-3 py-1.5">
+              <GitBranch size={14} className="text-sii-secondary dark:text-[#67E8F9]" />
+              <span className="text-xs text-slate-700 dark:text-white/75 hidden sm:block font-medium">GitHub Copilot</span>
             </div>
-            <ThemeToggle />
+            <ThemeToggle className="text-slate-600 hover:text-slate-900 hover:bg-slate-900/10 dark:text-white/70 dark:hover:text-white dark:hover:bg-white/10" />
           </div>
         </div>
       </header>
@@ -109,8 +109,8 @@ export default function HeroSection() {
         >
           {/* Badge pill */}
           <motion.div variants={itemVariants}>
-            <span className="inline-flex items-center gap-2 bg-white/8 border border-[#67E8F9]/30 text-white/90 text-xs font-semibold px-4 py-2 rounded-full mb-8 backdrop-blur-sm">
-              <Sparkles size={12} className="text-[#67E8F9]" />
+            <span className="inline-flex items-center gap-2 bg-sii-primary/8 border border-sii-secondary/30 text-sii-primary dark:bg-white/8 dark:border-[#67E8F9]/30 dark:text-white/90 text-xs font-semibold px-4 py-2 rounded-full mb-8 backdrop-blur-sm">
+              <Sparkles size={12} className="text-sii-secondary dark:text-[#67E8F9]" />
               Coaching 1-1 · SII Group Chile · 2025
             </span>
           </motion.div>
@@ -122,7 +122,7 @@ export default function HeroSection() {
           >
             <span className="text-gradient">Scrum Master</span>
             <br />
-            <span className="text-white/90">potenciado con</span>
+            <span className="text-slate-800 dark:text-white/90">potenciado con</span>
             <br />
             <span className="text-gradient">GitHub Copilot</span>
           </motion.h1>
@@ -130,10 +130,10 @@ export default function HeroSection() {
           {/* Subtitle */}
           <motion.p
             variants={itemVariants}
-            className="text-lg sm:text-xl text-white/75 leading-relaxed max-w-2xl mx-auto mb-10"
+            className="text-lg sm:text-xl text-slate-600 dark:text-white/75 leading-relaxed max-w-2xl mx-auto mb-10"
           >
             En esta sesión de{' '}
-            <strong className="text-white font-semibold">1 hora</strong>{' '}
+            <strong className="text-slate-900 dark:text-white font-semibold">1 hora</strong>{' '}
             vas a aprender a usar GitHub Copilot para transformar cómo facilitas ceremonias, escribes historias de usuario y generas documentación técnica.
           </motion.p>
 
@@ -145,13 +145,13 @@ export default function HeroSection() {
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="glass-dark rounded-2xl p-4 text-center border border-white/10 hover:border-white/20 transition-all duration-200"
+                className="glass-hero rounded-2xl p-4 text-center border border-sii-primary/10 hover:border-sii-primary/25 dark:border-white/10 dark:hover:border-white/20 transition-all duration-200"
               >
                 <div className="flex justify-center mb-2" style={{ color: stat.accent }}>
                   {stat.icono}
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white">{stat.value}</div>
-                <div className="text-xs text-white/60 leading-tight mt-1">{stat.label}</div>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{stat.value}</div>
+                <div className="text-xs text-slate-500 dark:text-white/60 leading-tight mt-1">{stat.label}</div>
               </div>
             ))}
           </motion.div>
@@ -185,8 +185,7 @@ export default function HeroSection() {
 
           <div className="relative max-w-3xl mx-auto">
             <div
-              className="absolute left-6 sm:left-1/2 top-0 bottom-0 w-px"
-              style={{ background: 'linear-gradient(to bottom, rgba(103,232,249,0.25), rgba(255,255,255,0.08), transparent)' }}
+              className="absolute left-6 sm:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-sii-secondary/30 via-sii-primary/10 to-transparent dark:from-[#67E8F9]/25 dark:via-white/8 dark:to-transparent"
               aria-hidden="true"
             />
             <div className="space-y-3">
@@ -200,13 +199,13 @@ export default function HeroSection() {
                   className="relative flex items-center gap-4 pl-14 sm:pl-0 sm:justify-center"
                 >
                   <div
-                    className="absolute left-4 sm:static shrink-0 w-5 h-5 rounded-full border-2 border-white/25 z-10"
+                    className="absolute left-4 sm:static shrink-0 w-5 h-5 rounded-full border-2 border-white/70 dark:border-white/25 z-10"
                     style={{ background: item.color, boxShadow: `0 0 12px ${item.color}70` }}
                   />
-                  <div className="glass-dark rounded-xl px-4 py-3 border border-white/10 flex items-center gap-3 sm:w-72 hover:border-white/18 transition-colors duration-200">
+                  <div className="glass-hero rounded-xl px-4 py-3 border border-sii-primary/10 dark:border-white/10 flex items-center gap-3 sm:w-72 hover:border-sii-primary/25 dark:hover:border-white/18 transition-colors duration-200">
                     <div>
-                      <p className="text-sm font-semibold text-white">{item.label}</p>
-                      <p className="text-xs text-white/60">{item.duracion}</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">{item.label}</p>
+                      <p className="text-xs text-slate-500 dark:text-white/60">{item.duracion}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -242,10 +241,10 @@ export default function HeroSection() {
                   <motion.div
                     whileHover={{ y: -6 }}
                     transition={{ duration: 0.22, ease: 'easeOut' }}
-                    className="glass-dark rounded-2xl p-6 border border-white/10 h-full cursor-pointer transition-all duration-300"
+                    className="glass-hero rounded-2xl p-6 border border-sii-primary/10 dark:border-white/10 h-full cursor-pointer transition-all duration-300"
                     onMouseEnter={(e) => {
                       const el = e.currentTarget as HTMLElement;
-                      el.style.boxShadow = `0 20px 48px ${mod.color}35, 0 4px 16px rgba(0,0,0,0.2)`;
+                      el.style.boxShadow = `0 20px 48px ${mod.color}35, 0 4px 16px rgba(0,0,0,0.12)`;
                       el.style.borderColor = `${mod.color}50`;
                     }}
                     onMouseLeave={(e) => {
@@ -264,17 +263,17 @@ export default function HeroSection() {
                       >
                         {mod.icono}
                       </div>
-                      <span className="text-5xl font-black text-white/15 leading-none select-none">
+                      <span className="text-5xl font-black text-slate-900/10 dark:text-white/15 leading-none select-none">
                         {mod.numero}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-white mb-1">{mod.titulo}</h3>
-                    <p className="text-xs text-white/65 mb-3 font-medium">{mod.subtitulo}</p>
-                    <p className="text-sm text-white/70 leading-relaxed mb-5">{mod.descripcion}</p>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">{mod.titulo}</h3>
+                    <p className="text-xs text-slate-500 dark:text-white/65 mb-3 font-medium">{mod.subtitulo}</p>
+                    <p className="text-sm text-slate-600 dark:text-white/70 leading-relaxed mb-5">{mod.descripcion}</p>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-white/60">{mod.prompts} prompts incluidos</span>
+                      <span className="text-xs text-slate-500 dark:text-white/60">{mod.prompts} prompts incluidos</span>
                       <span
                         className="flex items-center gap-1 text-xs font-semibold text-white px-3 py-1.5 rounded-lg group-hover:gap-2 transition-all duration-200"
                         style={{
