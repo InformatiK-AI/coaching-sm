@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Poppins, Open_Sans } from 'next/font/google';
+import Script from 'next/script';
+import { MotionWrapper } from '@/components/MotionWrapper';
 import './globals.css';
 
 const poppins = Poppins({
@@ -27,9 +29,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${poppins.variable} ${openSans.variable}`}>
+    <html lang="es" className={`${poppins.variable} ${openSans.variable}`} suppressHydrationWarning>
       <body className="min-h-screen antialiased" suppressHydrationWarning>
-        {children}
+        {/* Anti-flash: apply .dark before first paint based on stored preference */}
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var t = localStorage.getItem('sii-theme');
+                var p = t ? JSON.parse(t).state?.theme : 'system';
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (p === 'dark' || (p !== 'light' && prefersDark)) {
+                  document.documentElement.classList.add('dark');
+                }
+              } catch (e) {}
+            `,
+          }}
+        />
+        <MotionWrapper>{children}</MotionWrapper>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import * as Tabs from '@radix-ui/react-tabs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, FileText, Tag, CheckSquare, UserPlus, AlertTriangle, Zap, Code2, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ModuloDocs, TipoDoc } from '@/types';
@@ -80,7 +81,7 @@ export default function Modulo3({ data }: Modulo3Props) {
         <div className="absolute inset-0 opacity-5"
           style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, white 1px, transparent 1px)', backgroundSize: '32px 32px' }}
         />
-        <p className="text-sm text-white/70 font-medium mb-1">Módulo 3 · {data.duracion}</p>
+        <p className="text-sm text-white/85 font-medium mb-1">Módulo 3 · {data.duracion}</p>
         <h1 className="text-2xl sm:text-3xl font-bold">{data.titulo}</h1>
         <p className="text-sm text-white/80 mt-2 max-w-xl leading-relaxed">{data.descripcion}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -93,28 +94,31 @@ export default function Modulo3({ data }: Modulo3Props) {
         </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              'shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
-              activeTab === tab.id
-                ? 'text-white'
-                : 'bg-surface border border-border text-muted hover:text-text'
-            )}
-            style={activeTab === tab.id ? { background: data.color } : {}}
-          >
-            {tab.icon}
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs.Root value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
+        <Tabs.List className="flex gap-2 overflow-x-auto scrollbar-hide pb-1" aria-label="Secciones del módulo">
+          {tabs.map((tab) => (
+            <Tabs.Trigger
+              key={tab.id}
+              value={tab.id}
+              id={`tab-${tab.id}`}
+              aria-controls={`panel-${tab.id}`}
+              className={cn(
+                'shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
+                activeTab === tab.id
+                  ? 'text-white'
+                  : 'bg-surface border border-border text-muted hover:text-text'
+              )}
+              style={activeTab === tab.id ? { background: data.color } : {}}
+            >
+              {tab.icon}
+              {tab.label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
 
       <AnimatePresence mode="wait">
         {activeTab === 'tipos' && (
-          <motion.div key="tipos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+          <motion.div key="tipos" role="tabpanel" id="panel-tipos" aria-labelledby="tab-tipos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {data.tipos.map((tipo) => (
                 <DocCard
@@ -184,7 +188,7 @@ export default function Modulo3({ data }: Modulo3Props) {
         )}
 
         {activeTab === 'biblioteca' && (
-          <motion.div key="biblioteca" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
+          <motion.div key="biblioteca" role="tabpanel" id="panel-biblioteca" aria-labelledby="tab-biblioteca" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
             {data.tipos.map((tipo) => (
               <div key={tipo.id}>
                 <div className="flex items-center gap-2 mb-3">
@@ -202,7 +206,7 @@ export default function Modulo3({ data }: Modulo3Props) {
         )}
 
         {activeTab === 'ejercicio' && (
-          <motion.div key="ejercicio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div key="ejercicio" role="tabpanel" id="panel-ejercicio" aria-labelledby="tab-ejercicio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <PromptSimulator
               instruccion={data.ejercicio.instruccion}
               opciones={simulatorOpciones}
@@ -212,6 +216,7 @@ export default function Modulo3({ data }: Modulo3Props) {
           </motion.div>
         )}
       </AnimatePresence>
+      </Tabs.Root>
     </div>
   );
 }
