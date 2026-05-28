@@ -64,16 +64,14 @@ export default function HeroSection() {
     <div className="min-h-screen gradient-hero">
       <header className="sticky top-0 z-40 glass-dark border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="inline-flex items-center rounded-lg bg-white/95 px-3 py-1.5 shadow-sm">
-            <Image
-              src="/logoSiiGroupChile_azul_fondoTransparente 2.png"
-              alt="SII Group Chile"
-              width={180}
-              height={60}
-              className="h-10 w-auto object-contain md:h-12"
-              priority
-            />
-          </div>
+          <Image
+            src="/logoSiiGroupChile_azul_fondoTransparente 2.png"
+            alt="SII Group Chile"
+            width={180}
+            height={60}
+            className="h-10 w-auto object-contain md:h-12 brightness-0 invert"
+            priority
+          />
           <span className="text-xs text-white/60 hidden sm:block">
             Coaching Scrum Master + GitHub Copilot
           </span>
