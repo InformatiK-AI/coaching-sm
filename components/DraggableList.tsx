@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Reorder, useDragControls } from 'framer-motion';
 import { GripVertical, CheckCircle2, RotateCcw } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, accessibleColor } from '@/lib/utils';
 
 interface DraggableListProps {
   instruccion: string;
@@ -54,8 +54,8 @@ export default function DraggableList({ instruccion, elementos, respuestaCorrect
         className="px-4 py-3 flex items-center gap-2"
         style={{ background: `${color}15`, borderBottom: `2px solid ${color}30` }}
       >
-        <GripVertical size={16} style={{ color }} />
-        <h3 className="text-sm font-bold" style={{ color }}>Ejercicio interactivo — Ordenar</h3>
+        <GripVertical size={16} style={{ color: accessibleColor(color) }} />
+        <h3 className="text-sm font-bold" style={{ color: accessibleColor(color) }}>Ejercicio interactivo — Ordenar</h3>
       </div>
 
       <div className="p-4">
