@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import * as Tabs from '@radix-ui/react-tabs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, BookOpen, Code2, CheckSquare, Zap, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ModuloHistorias } from '@/types';
@@ -53,7 +54,7 @@ export default function Modulo2({ data }: Modulo2Props) {
         <div className="absolute inset-0 opacity-5"
           style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, white 1px, transparent 1px)', backgroundSize: '32px 32px' }}
         />
-        <p className="text-sm text-white/70 font-medium mb-1">Módulo 2 · {data.duracion}</p>
+        <p className="text-sm text-white/85 font-medium mb-1">Módulo 2 · {data.duracion}</p>
         <h1 className="text-2xl sm:text-3xl font-bold">{data.titulo}</h1>
         <p className="text-sm text-white/80 mt-2 max-w-xl leading-relaxed">{data.descripcion}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -66,24 +67,25 @@ export default function Modulo2({ data }: Modulo2Props) {
         </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              'shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
-              activeTab === tab.id
-                ? 'text-white'
-                : 'bg-surface border border-border text-muted hover:text-text'
-            )}
-            style={activeTab === tab.id ? { background: data.color } : {}}
-          >
-            {tab.icon}
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs.Root value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
+        <Tabs.List className="flex gap-2 overflow-x-auto scrollbar-hide pb-1" aria-label="Secciones del módulo">
+          {tabs.map((tab) => (
+            <Tabs.Trigger
+              key={tab.id}
+              value={tab.id}
+              className={cn(
+                'shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
+                activeTab === tab.id
+                  ? 'text-white'
+                  : 'bg-surface border border-border text-muted hover:text-text'
+              )}
+              style={activeTab === tab.id ? { background: data.color } : {}}
+            >
+              {tab.icon}
+              {tab.label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
 
       <AnimatePresence mode="wait">
         {activeTab === 'roles' && (
@@ -220,6 +222,7 @@ export default function Modulo2({ data }: Modulo2Props) {
           </motion.div>
         )}
       </AnimatePresence>
+      </Tabs.Root>
     </div>
   );
 }

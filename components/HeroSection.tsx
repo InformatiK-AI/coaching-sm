@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CalendarDays, BookText, FileCode2, ArrowRight, Sparkles, GitBranch, Clock, Users } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const modules = [
   {
@@ -88,9 +89,12 @@ export default function HeroSection() {
           <span className="text-xs text-white/70 hidden sm:block tracking-wide">
             Coaching Scrum Master + GitHub Copilot
           </span>
-          <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5">
-            <GitBranch size={14} className="text-[#67E8F9]" />
-            <span className="text-xs text-white/75 hidden sm:block font-medium">GitHub Copilot</span>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5">
+              <GitBranch size={14} className="text-[#67E8F9]" />
+              <span className="text-xs text-white/75 hidden sm:block font-medium">GitHub Copilot</span>
+            </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -170,8 +174,9 @@ export default function HeroSection() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55, duration: 0.5 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.5 }}
         >
           {/* Section label — contraste corregido */}
           <h2 className="section-label mb-8">
@@ -189,8 +194,9 @@ export default function HeroSection() {
                 <motion.div
                   key={item.label}
                   initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.6 + i * 0.09, duration: 0.38, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ delay: i * 0.09, duration: 0.38, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
                   className="relative flex items-center gap-4 pl-14 sm:pl-0 sm:justify-center"
                 >
                   <div
@@ -214,8 +220,9 @@ export default function HeroSection() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.85, duration: 0.5 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.5 }}
         >
           {/* Section label — contraste corregido */}
           <h2 className="section-label mb-8">
@@ -227,8 +234,9 @@ export default function HeroSection() {
               <motion.div
                 key={mod.id}
                 initial={{ opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.95 + i * 0.1, duration: 0.45, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ delay: i * 0.1, duration: 0.45, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
               >
                 <Link href={mod.href} className="block focus-ring rounded-2xl group">
                   <motion.div

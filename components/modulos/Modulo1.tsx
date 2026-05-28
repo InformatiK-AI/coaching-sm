@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import * as Tabs from '@radix-ui/react-tabs';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { CalendarDays, Users, ListTodo, Presentation, RotateCcw, Network, ChevronRight, Zap, TrendingUp, BookOpen, Dumbbell } from 'lucide-react';
 import type { ModuloCeremonias, Ceremonia } from '@/types';
@@ -34,16 +35,14 @@ interface CeremoniaCardProps {
 
 function CeremoniaCard({ ceremonia, onClick }: CeremoniaCardProps) {
   return (
-    <motion.div
+    <motion.button
+      type="button"
       variants={stagger.item}
       whileHover={{ y: -5, boxShadow: `0 16px 40px ${ceremonia.color}30` }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
       onClick={onClick}
-      className="bg-surface rounded-2xl border border-border p-4 cursor-pointer group relative overflow-hidden"
+      className="w-full text-left bg-surface rounded-2xl border border-border p-4 cursor-pointer group relative overflow-hidden focus-ring"
       style={{ '--accent': ceremonia.color } as React.CSSProperties}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onClick()}
       aria-label={`Ver detalles de ${ceremonia.nombre}`}
       onMouseEnter={(e) => {
         (e.currentTarget as HTMLElement).style.borderColor = `${ceremonia.color}40`;
@@ -98,7 +97,7 @@ function CeremoniaCard({ ceremonia, onClick }: CeremoniaCardProps) {
           Ver detalles →
         </span>
       </div>
-    </motion.div>
+    </motion.button>
   );
 }
 
@@ -171,30 +170,30 @@ export default function Modulo1({ data }: Modulo1Props) {
         </div>
       </motion.div>
 
-      {/* Tabs mejorados */}
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-        {tabs.map((tab) => (
-          <motion.button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            whileTap={{ scale: 0.97 }}
-            className={cn(
-              'shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
-              activeTab === tab.id
-                ? 'text-white shadow-md'
-                : 'bg-surface border border-border text-muted hover:text-text hover:border-text/20 hover:bg-bg/50'
-            )}
-            style={
-              activeTab === tab.id
-                ? { background: `linear-gradient(135deg, ${data.color}, ${data.color}CC)`, boxShadow: `0 4px 16px ${data.color}35` }
-                : {}
-            }
-          >
-            {tab.icon}
-            {tab.label}
-          </motion.button>
-        ))}
-      </div>
+      {/* Tabs — Radix Tabs para navegación por teclado + ARIA */}
+      <Tabs.Root value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
+        <Tabs.List className="flex gap-2 overflow-x-auto scrollbar-hide pb-1" aria-label="Secciones del módulo">
+          {tabs.map((tab) => (
+            <Tabs.Trigger
+              key={tab.id}
+              value={tab.id}
+              className={cn(
+                'shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
+                activeTab === tab.id
+                  ? 'text-white shadow-md'
+                  : 'bg-surface border border-border text-muted hover:text-text hover:border-text/20 hover:bg-bg/50'
+              )}
+              style={
+                activeTab === tab.id
+                  ? { background: `linear-gradient(135deg, ${data.color}, ${data.color}CC)`, boxShadow: `0 4px 16px ${data.color}35` }
+                  : {}
+              }
+            >
+              {tab.icon}
+              {tab.label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
 
       {/* Contenido por tab */}
       <AnimatePresence mode="wait">
@@ -296,6 +295,7 @@ export default function Modulo1({ data }: Modulo1Props) {
           </motion.div>
         )}
       </AnimatePresence>
+      </Tabs.Root>
 
       <DetailModal
         ceremonia={activeCeremonia}

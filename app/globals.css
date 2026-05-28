@@ -1,27 +1,53 @@
 @import "tailwindcss";
 
+/* ─── Dark mode variant (Tailwind v4 CSS-first) ──────────────────── */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  /* Brand */
   --sii-primary: #003DA5;
   --sii-primary-dark: #002A7A;
   --sii-primary-light: #0052CC;
   --sii-secondary: #0369A1;
+  /* Accents */
   --accent-orange: #F97316;
   --accent-green: #16A34A;
   --accent-purple: #7C3AED;
   --accent-cyan: #67E8F9;
+  /* Surfaces (light) */
   --bg: #F8FAFC;
   --surface: #FFFFFF;
   --text-primary: #0F172A;
   --text-muted: #475569;
   --border: #E2E8F0;
+  /* Code blocks */
+  --pre-bg: #0F172A;
+  --pre-text: #E2E8F0;
+  /* Shadows (light) */
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
   --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
   --shadow-lg: 0 10px 25px rgba(0,61,165,0.12), 0 4px 10px rgba(0,0,0,0.08);
   --shadow-xl: 0 20px 40px rgba(0,61,165,0.16), 0 8px 16px rgba(0,0,0,0.1);
+  /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
+}
+
+/* ─── Dark theme token overrides ─────────────────────────────────── */
+.dark {
+  --bg: #0B1120;
+  --surface: #1A2540;
+  --text-primary: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border: #1E3A5F;
+  --pre-bg: #070D1A;
+  --pre-text: #CBD5E1;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.25);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.25);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.5), 0 4px 10px rgba(0,0,0,0.3);
+  --shadow-xl: 0 20px 40px rgba(0,0,0,0.6), 0 8px 16px rgba(0,0,0,0.4);
 }
 
 @theme inline {
@@ -193,6 +219,11 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
+.dark .glass {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
 .glass-dark {
   background: rgba(0, 20, 80, 0.25);
   backdrop-filter: blur(16px);
@@ -227,8 +258,8 @@ code, pre {
 }
 
 pre {
-  background: #0F172A;
-  color: #E2E8F0;
+  background: var(--pre-bg);
+  color: var(--pre-text);
   padding: 16px;
   border-radius: var(--radius-md);
   overflow-x: auto;

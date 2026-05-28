@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const modules = [
   { id: 1, label: 'Ceremonias', href: '/modulo/1', color: '#003DA5' },
@@ -63,9 +64,12 @@ export default function Navbar() {
           })}
         </nav>
 
-        <Link href="/" className="hidden sm:flex items-center gap-2 text-xs text-muted hover:text-sii-primary transition-colors focus-ring rounded">
-          <span>← Inicio</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/" className="hidden sm:flex items-center gap-2 text-xs text-muted hover:text-sii-primary transition-colors focus-ring rounded">
+            <span>← Inicio</span>
+          </Link>
+          <ThemeToggle className="text-muted hover:text-sii-primary hover:bg-bg" />
+        </div>
       </div>
     </header>
   );
