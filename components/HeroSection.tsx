@@ -174,9 +174,9 @@ export default function HeroSection() {
           transition={{ delay: 0.55, duration: 0.5 }}
         >
           {/* Section label — contraste corregido */}
-          <p className="section-label mb-8" aria-label="Agenda de la sesión — 1 hora">
+          <h2 className="section-label mb-8">
             Agenda de la sesión — 1 hora
-          </p>
+          </h2>
 
           <div className="relative max-w-3xl mx-auto">
             <div
@@ -218,9 +218,9 @@ export default function HeroSection() {
           transition={{ delay: 0.85, duration: 0.5 }}
         >
           {/* Section label — contraste corregido */}
-          <p className="section-label mb-8" aria-label="Los 3 módulos">
+          <h2 className="section-label mb-8">
             Los 3 módulos
-          </p>
+          </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {modules.map((mod, i) => (

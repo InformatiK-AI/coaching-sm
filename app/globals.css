@@ -86,11 +86,6 @@ h1, h2, h3, h4, h5, h6 {
   50%       { opacity: 0.85; transform: scale(1.08); }
 }
 
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-12px); }
-}
-
 /* ─── Gradients ──────────────────────────────────────────────────── */
 
 .gradient-sii {
@@ -203,33 +198,6 @@ h1, h2, h3, h4, h5, h6 {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-/* Module card with gradient border on hover */
-.module-card {
-  position: relative;
-  border-radius: var(--radius-xl);
-  transition: transform 0.2s ease-out;
-}
-
-.module-card::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, var(--card-accent, #003DA5), rgba(255,255,255,0.08));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 0;
-}
-
-.module-card:hover::before {
-  opacity: 1;
-}
-
-.module-card > * {
-  position: relative;
-  z-index: 1;
 }
 
 /* ─── Misc utilities ─────────────────────────────────────────────── */
