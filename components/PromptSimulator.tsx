@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, Eye, EyeOff, CheckCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, accessibleColor } from '@/lib/utils';
 
 interface SimulatorOption {
   texto: string;
@@ -43,8 +43,8 @@ export default function PromptSimulator({ instruccion, opciones, feedback, color
         className="px-4 py-3 flex items-center gap-2"
         style={{ background: `${color}15`, borderBottom: `2px solid ${color}30` }}
       >
-        <Bot size={16} style={{ color }} />
-        <h3 className="text-sm font-bold" style={{ color }}>Simulador de Prompts</h3>
+        <Bot size={16} style={{ color: accessibleColor(color) }} />
+        <h3 className="text-sm font-bold" style={{ color: accessibleColor(color) }}>Simulador de Prompts</h3>
         <span className="ml-auto text-xs text-muted">Ejercicio interactivo</span>
       </div>
 

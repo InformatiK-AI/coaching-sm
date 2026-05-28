@@ -10,7 +10,7 @@ const techniqueConfig: Record<string, { label: string; color: string; bg: string
   'role-prompting':    { label: 'Role Prompting',     color: '#003DA5', bg: '#EFF6FF' },
   'chain-of-thought': { label: 'Chain of Thought',    color: '#7C3AED', bg: '#F5F3FF' },
   'few-shot':         { label: 'Few-Shot',             color: '#059669', bg: '#ECFDF5' },
-  'context-aware':    { label: 'Context Aware',        color: '#F97316', bg: '#FFF7ED' },
+  'context-aware':    { label: 'Context Aware',        color: '#C2410C', bg: '#FFF7ED' },
   'output-structure': { label: 'Output Structure',     color: '#0369A1', bg: '#EFF6FF' },
 };
 
