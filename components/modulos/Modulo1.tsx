@@ -177,6 +177,8 @@ export default function Modulo1({ data }: Modulo1Props) {
             <Tabs.Trigger
               key={tab.id}
               value={tab.id}
+              id={`tab-${tab.id}`}
+              aria-controls={`panel-${tab.id}`}
               className={cn(
                 'shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
                 activeTab === tab.id
@@ -201,6 +203,9 @@ export default function Modulo1({ data }: Modulo1Props) {
         {activeTab === 'ceremonias' && (
           <motion.div
             key="ceremonias"
+            role="tabpanel"
+            id="panel-ceremonias"
+            aria-labelledby="tab-ceremonias"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -225,6 +230,9 @@ export default function Modulo1({ data }: Modulo1Props) {
         {activeTab === 'biblioteca' && (
           <motion.div
             key="biblioteca"
+            role="tabpanel"
+            id="panel-biblioteca"
+            aria-labelledby="tab-biblioteca"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -264,6 +272,9 @@ export default function Modulo1({ data }: Modulo1Props) {
         {activeTab === 'ejercicio' && (
           <motion.div
             key="ejercicio"
+            role="tabpanel"
+            id="panel-ejercicio"
+            aria-labelledby="tab-ejercicio"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}

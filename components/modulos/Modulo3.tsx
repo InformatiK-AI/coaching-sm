@@ -100,6 +100,8 @@ export default function Modulo3({ data }: Modulo3Props) {
             <Tabs.Trigger
               key={tab.id}
               value={tab.id}
+              id={`tab-${tab.id}`}
+              aria-controls={`panel-${tab.id}`}
               className={cn(
                 'shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
                 activeTab === tab.id
@@ -116,7 +118,7 @@ export default function Modulo3({ data }: Modulo3Props) {
 
       <AnimatePresence mode="wait">
         {activeTab === 'tipos' && (
-          <motion.div key="tipos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+          <motion.div key="tipos" role="tabpanel" id="panel-tipos" aria-labelledby="tab-tipos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {data.tipos.map((tipo) => (
                 <DocCard
@@ -186,7 +188,7 @@ export default function Modulo3({ data }: Modulo3Props) {
         )}
 
         {activeTab === 'biblioteca' && (
-          <motion.div key="biblioteca" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
+          <motion.div key="biblioteca" role="tabpanel" id="panel-biblioteca" aria-labelledby="tab-biblioteca" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
             {data.tipos.map((tipo) => (
               <div key={tipo.id}>
                 <div className="flex items-center gap-2 mb-3">
@@ -204,7 +206,7 @@ export default function Modulo3({ data }: Modulo3Props) {
         )}
 
         {activeTab === 'ejercicio' && (
-          <motion.div key="ejercicio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div key="ejercicio" role="tabpanel" id="panel-ejercicio" aria-labelledby="tab-ejercicio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <PromptSimulator
               instruccion={data.ejercicio.instruccion}
               opciones={simulatorOpciones}

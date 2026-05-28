@@ -73,6 +73,8 @@ export default function Modulo2({ data }: Modulo2Props) {
             <Tabs.Trigger
               key={tab.id}
               value={tab.id}
+              id={`tab-${tab.id}`}
+              aria-controls={`panel-${tab.id}`}
               className={cn(
                 'shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer focus-ring',
                 activeTab === tab.id
@@ -89,7 +91,7 @@ export default function Modulo2({ data }: Modulo2Props) {
 
       <AnimatePresence mode="wait">
         {activeTab === 'roles' && (
-          <motion.div key="roles" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+          <motion.div key="roles" role="tabpanel" id="panel-roles" aria-labelledby="tab-roles" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
             <div className="bg-surface rounded-xl border border-border p-5">
               <h2 className="text-base font-bold text-text mb-2">{data.rolSmExplicacion.titulo}</h2>
               <p className="text-sm text-muted leading-relaxed mb-4">{data.rolSmExplicacion.descripcion}</p>
@@ -111,7 +113,7 @@ export default function Modulo2({ data }: Modulo2Props) {
         )}
 
         {activeTab === 'conceptos' && (
-          <motion.div key="conceptos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2">
+          <motion.div key="conceptos" role="tabpanel" id="panel-conceptos" aria-labelledby="tab-conceptos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-2">
             {data.conceptosClave.map((c, i) => (
               <div key={c.nombre} className="bg-surface rounded-xl border border-border overflow-hidden">
                 <button
@@ -151,7 +153,7 @@ export default function Modulo2({ data }: Modulo2Props) {
         )}
 
         {activeTab === 'ejemplos' && (
-          <motion.div key="ejemplos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
+          <motion.div key="ejemplos" role="tabpanel" id="panel-ejemplos" aria-labelledby="tab-ejemplos" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
             <p className="text-sm text-muted">Observa la evolución progresiva de una historia. Haz click para ver el contenido completo.</p>
             {data.ejemplos.map((ej, i) => {
               const cfg = nivelConfig[ej.nivel];
@@ -206,13 +208,13 @@ export default function Modulo2({ data }: Modulo2Props) {
         )}
 
         {activeTab === 'prompts' && (
-          <motion.div key="prompts" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
+          <motion.div key="prompts" role="tabpanel" id="panel-prompts" aria-labelledby="tab-prompts" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
             {data.prompts.map((p, i) => <PromptCard key={p.id} prompt={p} index={i} />)}
           </motion.div>
         )}
 
         {activeTab === 'ejercicio' && (
-          <motion.div key="ejercicio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div key="ejercicio" role="tabpanel" id="panel-ejercicio" aria-labelledby="tab-ejercicio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <PromptSimulator
               instruccion={data.ejercicio.instruccion}
               opciones={simulatorOpciones}
