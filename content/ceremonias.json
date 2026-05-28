@@ -1,0 +1,400 @@
+{
+  "id": 1,
+  "slug": "ceremonias",
+  "titulo": "Ceremonias Ágiles",
+  "subtitulo": "Potenciadas con GitHub Copilot",
+  "duracion": "18 min",
+  "descripcion": "Descubre cómo GitHub Copilot transforma cada ceremonia Scrum al leer el contexto real de tu repositorio: commits, PRs, issues y código.",
+  "color": "#003DA5",
+  "colorAccent": "#F97316",
+  "ceremonias": [
+    {
+      "id": "sprint-planning",
+      "nombre": "Sprint Planning",
+      "icono": "CalendarDays",
+      "color": "#003DA5",
+      "duracion": "2-4 horas",
+      "cuando": "Inicio de cada Sprint",
+      "definicion": "Reunión donde el equipo selecciona ítems del Product Backlog y define el Sprint Goal y el Sprint Backlog.",
+      "painPoints": [
+        "Issues del backlog sin suficiente detalle técnico para estimar correctamente",
+        "Estimaciones basadas en intuición, sin contexto del código existente",
+        "Dependencias técnicas ocultas que se descubren durante el sprint",
+        "Sprint Planning que se extiende por falta de contexto compartido"
+      ],
+      "transformacion": "GitHub Copilot Workspace lee el código real de tu repositorio y desglosa cada issue en subtareas técnicas precisas, estima su complejidad basándose en el código existente, e identifica qué archivos deberán modificarse. Ya no estimas en el vacío — estimas con contexto.",
+      "impacto": "Equipos que usan Copilot en Sprint Planning reportan 40% menos re-estimaciones durante el sprint y cierran el Sprint Planning hasta 60 minutos antes.",
+      "prompts": [
+        {
+          "id": "sp-1",
+          "titulo": "Descomponer issue en subtareas técnicas",
+          "tecnica": "role-prompting",
+          "cuando": "Cuando tienes un issue grande y necesitas dividirlo en tareas estimables",
+          "prompt": "Actúa como Tech Lead del equipo. Analiza el issue #[NÚMERO] del repositorio. Basándote en el código existente en el repo:\n\n1. Desglosa este issue en 3-5 subtareas técnicas específicas\n2. Para cada subtarea indica: qué archivos deberán modificarse, complejidad estimada (S/M/L), y dependencias con otras partes del código\n3. Identifica posibles riesgos técnicos o deuda técnica relacionada\n4. Sugiere el Story Points total usando la secuencia Fibonacci\n\nResponde en formato tabla Markdown.",
+          "ejemplo": {
+            "input": "Issue #45: Implementar autenticación con OAuth2 para el módulo de reportes",
+            "output": "## Descomposición técnica del issue #45\n\n| Subtarea | Archivos a modificar | Complejidad | SP |\n|---|---|---|---|\n| Configurar OAuth2 provider | `lib/auth/providers.ts`, `next.config.ts` | M | 3 |\n| Middleware de autenticación en rutas de reportes | `middleware.ts`, `app/reportes/layout.tsx` | M | 3 |\n| UI: botón login + callback page | `components/AuthButton.tsx`, `app/auth/callback/page.tsx` | S | 2 |\n| Tests de integración del flujo completo | `__tests__/auth.integration.test.ts` | L | 5 |\n\n**Total: 13 SP** | **Riesgos**: El token refresh puede generar race conditions si hay peticiones concurrentes. Revisar `lib/api/client.ts` línea 45."
+          }
+        },
+        {
+          "id": "sp-2",
+          "titulo": "Calcular velocidad y proponer Sprint Backlog",
+          "tecnica": "chain-of-thought",
+          "cuando": "Al definir qué comprometer en el próximo sprint basado en datos reales",
+          "prompt": "@workspace Analiza el repositorio y ayúdame a preparar el Sprint Planning:\n\n**Paso 1:** Revisa los últimos 3 milestones cerrados. ¿Cuántos story points completó el equipo en cada sprint?\n\n**Paso 2:** Calcula la velocidad promedio y sugiere un rango conservador/optimista para el próximo sprint.\n\n**Paso 3:** Del milestone activo '[NOMBRE_MILESTONE]', lista los issues abiertos ordenados por prioridad (etiquetas P0/P1/P2) y estima cuáles cabrían en el sprint según la velocidad calculada.\n\n**Paso 4:** Identifica si hay dependencias bloqueantes entre los issues propuestos.",
+          "ejemplo": {
+            "input": "Milestone activo: 'Q1-2025 Core Features', issues con etiquetas P0 y P1",
+            "output": "**Velocidad histórica:**\n- Sprint 8: 34 SP\n- Sprint 9: 28 SP (1 dev de vacaciones)\n- Sprint 10: 36 SP\n- **Promedio: 33 SP** | Rango sugerido: 28-34 SP\n\n**Sprint Backlog propuesto (31 SP):**\n✅ #45 OAuth2 reportes (13 SP) - P0\n✅ #52 Dashboard filtros (8 SP) - P0\n✅ #61 Export PDF (8 SP) - P1\n⚠️ #67 Notificaciones email (13 SP) - P1 → **Demasiado grande, considerar mover**\n\n**Dependencia detectada:** #61 requiere que #45 esté completo primero."
+          }
+        },
+        {
+          "id": "sp-3",
+          "titulo": "Análisis de riesgos técnicos de un issue",
+          "tecnica": "context-aware",
+          "cuando": "Antes de comprometer un issue complejo, para anticipar problemas",
+          "prompt": "Lee el archivo #[RUTA_ARCHIVO] y el issue #[NÚMERO]. \n\n¿Qué riesgos técnicos existen al implementar este issue en el contexto actual del código?\n\nEspecíficamente:\n1. ¿Hay código legacy o deuda técnica que complicará la implementación?\n2. ¿Qué otros módulos o servicios podrían verse afectados?\n3. ¿Existen tests que deberán actualizarse o que podrían romperse?\n4. ¿Hay consideraciones de performance o seguridad?\n\nConcluye con una recomendación: ¿es seguro comprometer este issue en el sprint actual?",
+          "ejemplo": {
+            "input": "Archivo: #src/api/auth.ts | Issue #45: OAuth2 para reportes",
+            "output": "**Riesgos identificados en `auth.ts`:**\n\n⚠️ **Deuda técnica:** El servicio de sesiones en línea 78-95 usa callbacks en lugar de async/await. Cualquier modificación debe mantener compatibilidad.\n\n🔴 **Afectación crítica:** `middleware.ts` y los 4 endpoints de reportes actuales dependen de `validateSession()`. Cambiar la lógica de auth puede romper el flujo existente.\n\n🔴 **Tests:** 23 tests unitarios en `__tests__/auth.unit.test.ts` usarán el mock actual. Necesitarán refactor.\n\n⚠️ **Seguridad:** El token no está siendo sanitizado antes de guardarse en el store. Crear tarea separada.\n\n**Recomendación:** ⚠️ Es comprometible SOLO si se asigna a un dev senior familiar con el módulo auth. Sugerido: crear una tarea de investigación (spike) de 2 SP antes del sprint."
+          }
+        }
+      ],
+      "ejercicio": {
+        "tipo": "simulador",
+        "instruccion": "¿Cuál sería tu primer prompt a GitHub Copilot al iniciar el Sprint Planning con tu equipo?",
+        "elementos": [
+          "¿Cuántas historias tenemos en el backlog?",
+          "@workspace analiza los últimos 3 sprints, calcula velocidad promedio y propón qué issues del milestone activo podríamos comprometer para el próximo sprint",
+          "Ayúdame a estimar los issues",
+          "¿Qué bugs hay abiertos?"
+        ],
+        "respuestaCorrecta": ["@workspace analiza los últimos 3 sprints, calcula velocidad promedio y propón qué issues del milestone activo podríamos comprometer para el próximo sprint"],
+        "feedback": "Correcto. El poder de Copilot está en el contexto del repo. Un prompt que menciona @workspace, referencias a datos reales (sprints, milestones) y tiene un objetivo claro produce resultados 5x más útiles que una pregunta genérica."
+      }
+    },
+    {
+      "id": "daily-standup",
+      "nombre": "Daily Standup",
+      "icono": "Users",
+      "color": "#0369A1",
+      "duracion": "15 minutos",
+      "cuando": "Todos los días del Sprint",
+      "definicion": "Evento diario donde el equipo sincroniza el progreso, identifica el plan del día e impedimentos.",
+      "painPoints": [
+        "Actualizaciones vagas del tipo 'ayer trabajé en el módulo de auth, hoy sigo'",
+        "No hay conexión entre lo que se dice y el código real producido",
+        "PRs bloqueados no se mencionan hasta que se convierten en impedimentos mayores",
+        "El SM no tiene visibilidad real del avance sin revisar manualmente el código"
+      ],
+      "transformacion": "Con Copilot Chat y @workspace, el SM puede generar en 30 segundos un resumen real del día anterior: qué committeó cada developer, a qué issue corresponde, qué PRs están abiertos y cuáles llevan más de 24 horas sin actividad. El standup deja de ser un reporte y se convierte en resolución de impedimentos.",
+      "impacto": "Standups basados en datos reales del repo reducen el tiempo de la reunión de 20+ minutos a menos de 10, y los PRs bloqueados se detectan 2 días antes en promedio.",
+      "prompts": [
+        {
+          "id": "ds-1",
+          "titulo": "Resumen del progreso del equipo (ayer)",
+          "tecnica": "context-aware",
+          "cuando": "Antes del standup, para tener datos reales del día anterior",
+          "prompt": "@workspace Genera un resumen del progreso del equipo de ayer. Para cada developer que haya hecho commits:\n\n1. Lista los archivos modificados y a qué issue/feature corresponden\n2. Si tiene un PR abierto: ¿está en draft, en review, o aprobado?\n3. ¿Hay algún PR sin actividad en las últimas 24 horas?\n\nFormato: tabla por developer con columnas [Developer, Qué hizo, Issue, Estado PR, Bloqueos potenciales]",
+          "ejemplo": {
+            "input": "Repositorio con 4 developers activos en Sprint 11",
+            "output": "**Resumen de ayer — Sprint 11**\n\n| Developer | Qué hizo | Issue | Estado PR | Alerta |\n|---|---|---|---|---|\n| @maria | Implementó endpoints de reportes | #45 | PR #234 en review | - |\n| @carlos | Corrigió bug en filtros fecha | #52 | PR #235 aprobado ✅ | Pendiente merge |\n| @sofia | Trabajó en tests OAuth | #45 | Sin PR abierto | ⚠️ 2 días sin PR |\n| @pedro | UI dashboard componentes | #61 | Draft PR #236 | - |\n\n⚠️ **Alerta:** @sofia lleva 2 días en el issue #45 sin abrir PR. Posible bloqueo."
+          }
+        },
+        {
+          "id": "ds-2",
+          "titulo": "Detectar PRs estancados",
+          "tecnica": "output-structure",
+          "cuando": "Para identificar cuellos de botella en el flujo de desarrollo",
+          "prompt": "@workspace Lista todos los PRs abiertos que llevan más de 2 días sin actividad (sin comentarios nuevos, sin commits nuevos, sin aprobaciones nuevas).\n\nPara cada PR muestra:\n- Título y número del PR\n- Autor y reviewers asignados\n- Último comentario (fecha y autor)\n- Causa probable del bloqueo (falta de review, cambios solicitados sin respuesta, conflictos de merge, CI fallando)\n- Acción sugerida",
+          "ejemplo": {
+            "input": "Sprint activo con 8 PRs abiertos",
+            "output": "**PRs estancados (+2 días sin actividad)**\n\n**PR #228 — Refactor módulo auth**\n- Autor: @carlos | Reviewer: @maria (sin respuesta)\n- Último comentario: hace 3 días por @carlos: 'Ready for review'\n- 🔴 Causa: Review pendiente\n- ✅ Acción: Asignar reviewer alternativo o escalar en standup\n\n**PR #231 — Fix filtros mobile**\n- Autor: @sofia | CI: ❌ 3 checks fallando\n- Último commit: hace 4 días\n- 🔴 Causa: Tests unitarios fallando, nadie lo está mirando\n- ✅ Acción: Pair session con @pedro para resolver CI"
+          }
+        },
+        {
+          "id": "ds-3",
+          "titulo": "Issues en progreso sin actividad (posibles impedimentos)",
+          "tecnica": "chain-of-thought",
+          "cuando": "Para detectar impedimentos silenciosos antes de que escalen",
+          "prompt": "@workspace En el Sprint actual, ¿qué issues están marcados como 'In Progress' pero no han tenido commits, comentarios ni cambios en los últimos 2 días?\n\nPara cada issue identificado:\n1. ¿Quién es el responsable?\n2. ¿Cuántos días lleva asignado sin movimiento?\n3. ¿Hay comentarios que sugieran un bloqueo técnico o de dependencia?\n4. ¿Tiene relación con otro issue que podría estar bloqueándolo?\n\nClasifica por urgencia: 🔴 Crítico (>3 días) / ⚠️ Atención (2 días) / ✅ OK",
+          "ejemplo": {
+            "input": "Sprint 11 activo con 12 issues en progreso",
+            "output": "**Issues en progreso sin actividad:**\n\n🔴 **#39 — Integración API de pagos** (4 días sin movimiento)\n- Responsable: @carlos\n- Comentario hace 4 días: 'Esperando credenciales de sandbox del equipo de pagos'\n- **Bloqueo externo detectado** → Escalar con PO para obtener acceso\n\n⚠️ **#52 — Dashboard filtros avanzados** (2 días)\n- Responsable: @sofia\n- Sin comentarios ni commits desde asignación\n- Dependencia: Bloqueado por #45 (OAuth) que aún no está en main\n\n✅ **#61 — Export PDF** (1 día) — Normal, fue asignado ayer"
+          }
+        }
+      ],
+      "ejercicio": {
+        "tipo": "ordenar",
+        "instruccion": "Ordena estos pasos para preparar un Daily Standup con GitHub Copilot (del primero al último):",
+        "elementos": [
+          "Llevar el resumen al standup como agenda",
+          "Ejecutar el prompt de resumen del equipo con @workspace",
+          "Identificar PRs estancados y preparar preguntas dirigidas",
+          "Revisar el Sprint Backlog actual"
+        ],
+        "respuestaCorrecta": [
+          "Revisar el Sprint Backlog actual",
+          "Ejecutar el prompt de resumen del equipo con @workspace",
+          "Identificar PRs estancados y preparar preguntas dirigidas",
+          "Llevar el resumen al standup como agenda"
+        ],
+        "feedback": "Exacto. El SM prepara el standup ANTES de la reunión, con datos reales. Copilot hace el trabajo de análisis en segundos, el SM enfoca la reunión en resolver, no en reportar."
+      }
+    },
+    {
+      "id": "backlog-refinement",
+      "nombre": "Backlog Refinement",
+      "icono": "ListTodo",
+      "color": "#7C3AED",
+      "duracion": "1-2 horas",
+      "cuando": "Mid-sprint, al menos 1 vez por sprint",
+      "definicion": "Actividad continua donde el equipo revisa, estima y mejora los ítems del Product Backlog para que estén listos para sprints futuros.",
+      "painPoints": [
+        "Historias de usuario vagas que llegan al sprint sin criterios de aceptación claros",
+        "Issues duplicados o solapados que el equipo no detecta",
+        "Falta de criterios de aceptación que llevan a malentendidos durante el desarrollo",
+        "Estimaciones inconsistentes porque el equipo no tiene el mismo nivel de comprensión"
+      ],
+      "transformacion": "Copilot en GitHub Issues puede analizar el texto de cada issue, sugerir criterios de aceptación en Gherkin, detectar duplicados en todo el backlog, y vincular issues relacionados automáticamente. El refinamiento pasa de ser manual y subjetivo a ser asistido con inteligencia de negocio real.",
+      "impacto": "Backlog Refinements asistidos por Copilot reducen en 65% los issues que llegan al sprint sin criterios de aceptación claros, y detectan duplicados que el equipo nunca hubiese encontrado manualmente.",
+      "prompts": [
+        {
+          "id": "br-1",
+          "titulo": "Generar criterios de aceptación en Gherkin",
+          "tecnica": "output-structure",
+          "cuando": "Cuando un issue tiene descripción narrativa pero no tiene criterios formales",
+          "prompt": "Analiza el siguiente issue y genera criterios de aceptación completos en formato Gherkin (Feature/Scenario/Given/When/Then).\n\nIncluye:\n- El happy path principal\n- Al menos 2 edge cases relevantes\n- El caso de error más importante\n- Cualquier regla de negocio implícita en la descripción\n\nUsa lenguaje desde la perspectiva del usuario, no técnico. Agrega al final una sección de Definition of Ready (DoR) con lo que falta para que este issue esté listo para development:\n\n**Issue:**\n[PEGAR TÍTULO Y DESCRIPCIÓN AQUÍ]",
+          "ejemplo": {
+            "input": "Título: Recuperación de contraseña\nDescripción: El usuario necesita poder recuperar su contraseña cuando la olvida.",
+            "output": "```gherkin\nFeature: Recuperación de contraseña\n  Como usuario registrado\n  Quiero recuperar mi contraseña cuando la olvido\n  Para poder volver a acceder a mi cuenta\n\n  Scenario: Solicitud exitosa\n    Given estoy en la página de login\n    When ingreso mi email registrado \"usuario@ejemplo.com\"\n    And hago click en 'Olvidé mi contraseña'\n    Then recibo un email con un link de recuperación\n    And el link expira en 24 horas\n\n  Scenario: Email no registrado (anti-enumeration)\n    Given estoy en la página de login  \n    When ingreso un email no registrado\n    And hago click en 'Olvidé mi contraseña'\n    Then veo el mensaje 'Si el email existe, recibirás las instrucciones'\n    But no se envía ningún email\n\n  Scenario: Link expirado\n    Given tengo un link de recuperación con más de 24 horas\n    When intento acceder al link\n    Then veo 'Este link ha expirado. Solicita uno nuevo'\n    And soy redirigido a /forgot-password\n```\n\n**DoR checklist:**\n- [ ] ¿Cuál es el proveedor de email? (SendGrid, SES, etc.)\n- [ ] ¿El link debe ser de un solo uso?\n- [ ] ¿Límite de solicitudes por IP/email?"
+          }
+        },
+        {
+          "id": "br-2",
+          "titulo": "Evaluar issues con criterio INVEST",
+          "tecnica": "few-shot",
+          "cuando": "Para validar la calidad de las historias antes de comprometerse",
+          "prompt": "Actúa como Scrum Master facilitando un Backlog Refinement. Evalúa las siguientes historias según el criterio INVEST:\n\n🔵 **I**ndependent — ¿puede implementarse sin depender de otra historia?\n🔵 **N**egotiable — ¿los detalles de implementación son flexibles?\n🔵 **V**aluable — ¿entrega valor claro al usuario o al negocio?\n🔵 **E**stimable — ¿el equipo puede estimarla con la información actual?\n🔵 **S**mall — ¿cabe en 1 sprint?\n🔵 **T**estable — ¿tiene criterios de aceptación verificables?\n\nPara cada principio que NO cumpla: explica por qué y sugiere cómo mejorarlo.\nAl final, puntúa cada historia del 1 al 6 según cuántos principios INVEST cumple:\n\n**Historias a evaluar:**\n[PEGAR LISTA DE ISSUES]",
+          "ejemplo": {
+            "input": "Historia: 'Mejorar el sistema de autenticación de la plataforma'",
+            "output": "**Evaluación INVEST:**\n\n❌ **Independent (0/1):** Depende de decisiones de infraestructura no tomadas\n❌ **Negotiable (0/1):** 'Mejorar' es demasiado vago para negociar scope\n✅ **Valuable (1/1):** La seguridad siempre tiene valor\n❌ **Estimable (0/1):** Sin scope claro, imposible estimar\n❌ **Small (0/1):** 'Todo el sistema de autenticación' es una épica, no una historia\n❌ **Testable (0/1):** No hay criterios de aceptación\n\n**Puntuación: 1/6 — RECHAZADA para refinement**\n\n✅ **Historia mejorada sugerida:**\n'Como usuario, quiero recibir una alerta cuando se detecta un acceso desde un nuevo dispositivo, para poder confirmar o denegar el acceso.' (5/6 INVEST)"
+          }
+        },
+        {
+          "id": "br-3",
+          "titulo": "Detectar duplicados y issues relacionados en el backlog",
+          "tecnica": "context-aware",
+          "cuando": "Antes del refinement, para limpiar el backlog de duplicados",
+          "prompt": "@workspace Analiza todos los issues abiertos del repositorio y detecta posibles duplicados o issues muy similares.\n\nBusca coincidencias en:\n- Títulos similares o que mencionan la misma funcionalidad\n- Descripciones que resuelven el mismo problema\n- Issues que mencionan los mismos componentes o módulos\n\nPara cada grupo de posibles duplicados:\n1. Lista los números e IDs\n2. Explica por qué podrían ser duplicados\n3. Sugiere: ¿fusionar?, ¿mantener separados y vincularlos?, ¿cerrar el más antiguo?\n\nTambién identifica issues que no son duplicados pero están relacionados y deberían vincularse.",
+          "ejemplo": {
+            "input": "Backlog con 47 issues abiertos de un producto de gestión de proyectos",
+            "output": "**Posibles duplicados detectados:**\n\n🔴 **Duplicado probable:**\n- #23 'Exportar reportes a Excel'\n- #41 'Descargar datos en formato xlsx'\n→ Misma funcionalidad, diferente redacción. Sugerencia: cerrar #41, mantener #23 como el más antiguo y detallado.\n\n⚠️ **Issues relacionados (no duplicados):**\n- #15 'Dashboard de métricas' y #38 'Filtros en el dashboard'\n→ #38 es una mejora de #15. Vincular como: #38 depende de #15.\n- #29 'Notificaciones email' y #44 'Notificaciones push'\n→ Parte del mismo epic de notificaciones. Crear label 'epic-notifications' y vincularlos.\n\n**3 issues sin etiquetas ni assignee** (posible abandono): #12, #18, #27"
+          }
+        }
+      ],
+      "ejercicio": {
+        "tipo": "clasificar",
+        "instruccion": "Clasifica estas historias de usuario: ¿cuál está lista para el sprint y cuál necesita refinamiento?",
+        "elementos": [
+          "Como admin, quiero gestionar usuarios del sistema",
+          "Como usuario, quiero restablecer mi contraseña por email en menos de 5 minutos, con un link que expire en 24h y sea de un solo uso",
+          "Mejorar el rendimiento de la base de datos",
+          "Como vendedor, quiero filtrar clientes por región para enfocar mis acciones de venta, mostrando resultados en menos de 2 segundos"
+        ],
+        "respuestaCorrecta": [
+          "Como usuario, quiero restablecer mi contraseña por email en menos de 5 minutos, con un link que expire en 24h y sea de un solo uso",
+          "Como vendedor, quiero filtrar clientes por región para enfocar mis acciones de venta, mostrando resultados en menos de 2 segundos"
+        ],
+        "feedback": "Las historias listas tienen: rol específico, acción concreta, beneficio de negocio, y al menos una métrica de calidad. Las otras son vagas o técnicas — necesitan refinamiento antes de entrar al sprint."
+      }
+    },
+    {
+      "id": "sprint-review",
+      "nombre": "Sprint Review",
+      "icono": "Presentation",
+      "color": "#059669",
+      "duracion": "1-4 horas",
+      "cuando": "Final de cada Sprint",
+      "definicion": "Reunión donde el equipo demuestra el incremento del producto a los stakeholders y obtiene feedback sobre las prioridades futuras.",
+      "painPoints": [
+        "Demo notes escritas manualmente la noche antes de la revisión",
+        "Release notes técnicas incomprensibles para stakeholders de negocio",
+        "Difícil cuantificar qué porcentaje del Sprint Goal se logró realmente",
+        "Stakeholders que preguntan cosas que el equipo no tiene datos para responder"
+      ],
+      "transformacion": "Copilot genera en segundos release notes profesionales y orientadas a negocio desde los PRs mergeados del sprint. Compara el Sprint Goal con lo entregado con datos reales. El SM llega a la Sprint Review con un resumen ejecutivo listo, no con una lista técnica de commits.",
+      "impacto": "Equipos reportan que preparar la Sprint Review con Copilot toma 15 minutos en lugar de 2 horas, y los stakeholders comprenden mejor el valor entregado gracias al lenguaje de negocio.",
+      "prompts": [
+        {
+          "id": "sr-1",
+          "titulo": "Generar Release Notes orientadas a negocio",
+          "tecnica": "output-structure",
+          "cuando": "Al finalizar el sprint, para preparar la Sprint Review",
+          "prompt": "Genera release notes profesionales en español para el Sprint [NÚMERO].\n\nBasándote en los PRs mergeados entre [FECHA_INICIO] y [FECHA_FIN], organiza el contenido así:\n\n✨ **Nuevas funcionalidades** — qué puede hacer el usuario que antes no podía\n🐛 **Problemas resueltos** — bugs que afectaban a los usuarios\n⚡ **Mejoras** — cosas que ahora funcionan mejor o más rápido\n🔧 **Cambios técnicos** — solo si impactan directamente al usuario\n\nReglas:\n- Usa lenguaje de usuario final, no técnico\n- Cada ítem en una oración, desde la perspectiva de beneficio al usuario\n- Omite refactors internos y cambios de infraestructura que el usuario no percibe\n- Agrega una sección 'En el próximo sprint: vista previa de las 3 principales funcionalidades planeadas'",
+          "ejemplo": {
+            "input": "PRs mergeados Sprint 11: #234 OAuth, #235 filtros fecha, #237 export PDF, #240 fix loading state",
+            "output": "## 🚀 Sprint 11 — Noviembre 2025\n\n✨ **Nuevas funcionalidades**\n- Los usuarios ahora pueden acceder con su cuenta corporativa (Google/Microsoft) sin crear una contraseña nueva\n- Es posible exportar cualquier reporte a PDF con un solo click\n\n🐛 **Problemas resueltos**\n- Corregido el problema donde los filtros de fecha mostraban resultados incorrectos en fechas con cambio de horario\n- Eliminado el spinner infinito que aparecía al cargar el dashboard en conexiones lentas\n\n**📅 En el próximo sprint:**\n1. Dashboard de métricas en tiempo real\n2. Notificaciones de alerta configurables\n3. Modo oscuro en toda la plataforma"
+          }
+        },
+        {
+          "id": "sr-2",
+          "titulo": "Evaluar cumplimiento del Sprint Goal",
+          "tecnica": "chain-of-thought",
+          "cuando": "Para responder con datos cuánto del Sprint Goal se logró",
+          "prompt": "@workspace Compara el Sprint Goal declarado al inicio del sprint con los resultados reales:\n\n**Sprint Goal:** '[PEGAR SPRINT GOAL]'\n\n**Análisis solicitado:**\n1. ¿Qué issues del Sprint Backlog fueron completados? (estado: Done/Closed)\n2. ¿Qué issues no se completaron? ¿Por qué? (¿bloqueados, no iniciados, parciales?)\n3. ¿El Sprint Goal se logró completamente, parcialmente, o no se logró? Justifica\n4. ¿Qué items no completados siguen siendo relevantes para el siguiente sprint?\n5. ¿Hubo trabajo no planificado (hotfixes, bugs críticos) que consumió capacidad del equipo?\n\nPresenta los resultados como un resumen ejecutivo de 3 párrafos para stakeholders.",
+          "ejemplo": {
+            "input": "Sprint Goal: 'Habilitar el módulo de reportes para todos los usuarios enterprise'",
+            "output": "**Evaluación del Sprint Goal — Sprint 11**\n\nEl Sprint Goal fue logrado **parcialmente** (75%). Las funcionalidades core del módulo de reportes están disponibles para usuarios enterprise: autenticación, generación y exportación de reportes básicos. Sin embargo, los filtros avanzados (#52, 8 SP) quedaron pendientes debido a una dependencia técnica con el servicio de autenticación que se descubrió durante el desarrollo.\n\nDurante el sprint surgieron 2 hotfixes críticos no planificados (#238, #239) que consumieron aproximadamente 6 SP de capacidad del equipo, lo que explica el trabajo no completado.\n\nPara el siguiente sprint, se recomienda mantener #52 (filtros avanzados) como máxima prioridad ya que es el único ítem pendiente para completar el Sprint Goal original."
+          }
+        },
+        {
+          "id": "sr-3",
+          "titulo": "Resumen ejecutivo para stakeholders",
+          "tecnica": "role-prompting",
+          "cuando": "Para preparar la presentación ante directivos o clientes no técnicos",
+          "prompt": "Actúa como Product Manager presentando los resultados del sprint a ejecutivos que no tienen contexto técnico.\n\nBasándote en estos PRs y commits del sprint, crea un resumen ejecutivo que incluya:\n1. **Headline** (1 oración): el logro más importante del sprint\n2. **Valor entregado**: 3 bullets con impacto en el negocio (no en el código)\n3. **Métricas** (si las tienes): usuarios impactados, tiempo ahorrado, etc.\n4. **Próximos pasos**: qué viene en el sprint siguiente y por qué importa\n\nTono: profesional, optimista, orientado a resultados de negocio.\n\n**Datos del sprint:**\n[PEGAR SPRINT GOAL + LISTA DE FEATURES COMPLETADAS]",
+          "ejemplo": {
+            "input": "Sprint 11, módulo reportes enterprise, 4 features completadas",
+            "output": "**Sprint 11 — Resumen Ejecutivo**\n\n🎯 **Este sprint:** Activamos el módulo de reportes para todos nuestros clientes enterprise, desbloqueando una capacidad que estaba bloqueando 3 contratos en negociación.\n\n**Valor entregado:**\n- Los usuarios enterprise pueden ahora acceder con sus credenciales corporativas (sin crear contraseñas adicionales) → Reducción esperada del 40% en tickets de soporte de acceso\n- Exportación de reportes a PDF disponible → Los clientes ya no necesitan hacer screenshots o copiar datos manualmente\n- Corregido el bug de fechas que afectaba a 23 clientes en LATAM → 0 reportes de incidentes esta semana\n\n**Próximo sprint:** Implementaremos filtros avanzados y alertas configurables — las 2 funcionalidades más solicitadas en el último NPS."
+          }
+        }
+      ],
+      "ejercicio": {
+        "tipo": "simulador",
+        "instruccion": "El PO te pide preparar las release notes del sprint en los próximos 10 minutos. ¿Cuál es tu primer mensaje a Copilot?",
+        "elementos": [
+          "Haz un resumen del sprint",
+          "Genera release notes profesionales en español para el Sprint 11, basándote en los PRs mergeados esta semana. Organiza en: ✨ Nuevas funcionalidades, 🐛 Bugs resueltos, ⚡ Mejoras. Usa lenguaje de usuario final, no técnico.",
+          "¿Qué commits se hicieron esta semana?",
+          "Escribe las notas de la reunión"
+        ],
+        "respuestaCorrecta": ["Genera release notes profesionales en español para el Sprint 11, basándote en los PRs mergeados esta semana. Organiza en: ✨ Nuevas funcionalidades, 🐛 Bugs resueltos, ⚡ Mejoras. Usa lenguaje de usuario final, no técnico."],
+        "feedback": "El prompt efectivo especifica: el output deseado (release notes), el formato exacto (3 categorías con emojis), la restricción clave (lenguaje de usuario final), y el contexto (Sprint 11). En 30 segundos tienes las release notes listas."
+      }
+    },
+    {
+      "id": "sprint-retrospective",
+      "nombre": "Sprint Retrospective",
+      "icono": "RotateCcw",
+      "color": "#DC2626",
+      "duracion": "45-90 minutos",
+      "cuando": "Final de cada Sprint",
+      "definicion": "Evento donde el equipo reflexiona sobre su proceso, identifica qué funcionó, qué no, y compromete mejoras concretas.",
+      "painPoints": [
+        "Retros subjetivas basadas solo en percepciones, sin datos del proceso real",
+        "Las mismas 3 acciones de mejora que se repiten sprint tras sprint sin ejecutarse",
+        "No se identifican patrones sistémicos porque no hay análisis histórico",
+        "El SM no tiene datos objetivos para facilitar conversaciones sobre calidad del proceso"
+      ],
+      "transformacion": "Copilot convierte la retro en una sesión basada en evidencia. Analiza el sprint con datos reales: tiempo de ciclo de PRs, archivos con más bugs, issues reabiertos, distribución del trabajo. El equipo habla de hechos, no de percepciones, y llega a acciones de mejora más precisas y medibles.",
+      "impacto": "Equipos con retros basadas en datos implementan el 78% de sus acciones de mejora (vs 23% en retros tradicionales). Los patrones sistémicos se detectan 3 sprints antes.",
+      "prompts": [
+        {
+          "id": "ret-1",
+          "titulo": "Informe de datos del sprint para la retro",
+          "tecnica": "chain-of-thought",
+          "cuando": "Antes de la retro, para llegar con datos objetivos al equipo",
+          "prompt": "@workspace Genera un informe de retrospectiva basado en datos del Sprint [NÚMERO] con los siguientes análisis:\n\n**1. Velocidad y cumplimiento:**\n- Story points planificados vs completados\n- Issues que no se completaron y su razón (bloqueados/no iniciados/scope creep)\n\n**2. Flujo de trabajo:**\n- PRs con más de 3 días para ser mergeados (indicador de bloqueos)\n- PRs con más de 2 rondas de review (posibles gaps de criterios de aceptación)\n- Issues que se reabrieron (indicador de calidad)\n\n**3. Distribución del trabajo:**\n- ¿El trabajo estuvo concentrado en 1-2 developers o distribuido?\n- ¿Hay áreas del código que solo 1 persona puede tocar? (bus factor)\n\n**4. Deuda técnica:**\n- ¿Hubo hotfixes de producción? ¿Cuántos?\n- Archivos modificados más veces en el sprint (posible área de inestabilidad)\n\nPresentar como bullet points concisos, sin juicios de valor.",
+          "ejemplo": {
+            "input": "Sprint 11 de 2 semanas con 5 developers",
+            "output": "**Datos Sprint 11 para Retrospectiva:**\n\n**Velocidad:** 31/38 SP planificados (82%)\n→ No completados: #52 filtros (8 SP) bloqueado por dep. técnica | #67 notificaciones (6 SP) no iniciado\n\n**Flujo:**\n→ PR #228: 5 días hasta merge (revisar proceso de code review)\n→ PRs #231 y #234: 3 rondas de review cada uno → criterios poco claros antes del dev\n→ Issues reabiertos: #41 fue cerrado y reabierto 2 veces → bug no reproducido correctamente\n\n**Distribución:**\n→ @carlos y @maria: 68% de los commits. Bus factor detectado en módulo auth.\n→ @pedro y @luis: 0 commits en feature crítica #45 → posible sobrecarga asimétrica\n\n**Producción:**\n→ 2 hotfixes → 3.5 días de capacidad no planificada consumida\n→ `src/api/auth.ts` modificado 7 veces en 2 semanas → área de alta volatilidad"
+          }
+        },
+        {
+          "id": "ret-2",
+          "titulo": "Analizar patrones de impedimentos históricos",
+          "tecnica": "context-aware",
+          "cuando": "Para detectar problemas sistémicos que se repiten sprint a sprint",
+          "prompt": "@workspace Analiza los últimos 4 sprints y busca patrones recurrentes:\n\n1. ¿Hay tipos de issues que consistentemente no se completan? ¿Por qué?\n2. ¿Hay developers que consistentemente tienen PRs bloqueados?\n3. ¿Hay áreas del código donde siempre aparecen bugs?\n4. ¿Las estimaciones de cierto tipo de tarea son consistentemente incorrectas (siempre tardamos más)?\n5. ¿Hay un patrón en qué día de la semana se concentran los commits? (indicador de presión de fin de sprint)\n\nConcluye con las 3 causas raíz más probables de los patrones detectados, y una acción de mejora específica y medible para cada una.",
+          "ejemplo": {
+            "input": "4 sprints históricos del repo con datos de issues, PRs y commits",
+            "output": "**Patrones detectados en Sprints 8-11:**\n\n🔴 **Patrón 1: Issues de integración con APIs externas siempre tardan 2x lo estimado**\n→ Sprints 8, 9 y 11: issues de integración que estimamos en 5 SP terminaron en 10-13 SP\n→ Causa raíz probable: no tenemos ambientes de testing estables para APIs de terceros\n→ Acción: Crear mocks estandarizados para las 3 APIs más usadas en el próximo sprint\n\n⚠️ **Patrón 2: 70% de los commits llegan en los últimos 2 días del sprint**\n→ Indica trabajo en lotes en lugar de flujo continuo\n→ Causa raíz probable: las historias son muy grandes para completarse en menos de 1 semana\n→ Acción: Establecer límite de 5 SP por historia a partir del próximo sprint\n\n⚠️ **Patrón 3: `auth.ts` tiene bugs en todos los sprints**\n→ Modificado en los 4 sprints, con al menos 1 bug por sprint\n→ Causa raíz probable: sin tests unitarios, cambios no intencionales rompen funcionalidad\n→ Acción: Sprint 12 incluirá obligatoriamente coverage de tests para auth.ts (DoD)"
+          }
+        },
+        {
+          "id": "ret-3",
+          "titulo": "Transformar notas de retro en plan de acción",
+          "tecnica": "role-prompting",
+          "cuando": "Al cierre de la retro, para convertir la conversación en compromisos concretos",
+          "prompt": "Actúa como Scrum Master documentando el resultado de la retrospectiva. Transforma las siguientes notas crudas en un plan de acción estructurado:\n\n**Reglas para las acciones de mejora:**\n- Cada acción debe ser SMART (Específica, Medible, Alcanzable, Relevante, con fecha)\n- Debe tener un owner claro (persona responsable, no 'el equipo')\n- Debe poder verificarse en la próxima retro\n- No más de 3 acciones por retrospectiva (foco sobre cantidad)\n\nClasifica también en: 🟢 Qué salió bien (para reforzar) / 🔴 Qué mejorar (acciones)\n\n**Notas de la retro:**\n[PEGAR NOTAS CRUDAS DE LA RETRO AQUÍ]",
+          "ejemplo": {
+            "input": "Notas crudas: 'comunicación lenta, el code review tarda mucho, las demos quedaron bien, no tenemos suficientes tests, la daily es larga, buenos entregables'",
+            "output": "**Retrospectiva Sprint 11 — Plan de Acción**\n\n🟢 **Qué salió bien (mantener):**\n- Calidad de los demos al cliente: todos los stakeholders validaron positivamente\n- Entregables completos según criterios de aceptación\n\n🔴 **Acciones de mejora (Top 3):**\n\n**1. Reducir tiempo de code review**\n- Qué: Establecer SLA de 24h máximo para primera review de un PR\n- Cómo: Asignar reviewer automáticamente en el template del PR, notificación al SM si supera 24h\n- Owner: @carlos (propuesto) | Fecha: implementar en Sprint 12\n- Métrica: % de PRs mergeados en <3 días (meta: 80%)\n\n**2. Acortar Daily Standup**\n- Qué: SM prepara agenda con datos de Copilot antes de la reunión, daily dura máximo 10 min\n- Owner: SM | Desde: mañana\n- Métrica: Tiempo promedio de daily (meta: ≤10 min)\n\n**3. Aumentar cobertura de tests en módulos críticos**\n- Qué: Agregar 'coverage >80% en módulo modificado' a la Definition of Done\n- Owner: @sofia (tech lead de QA) | Fecha: actualizar DoD antes del Sprint 12\n- Métrica: Coverage report en cada PR"
+          }
+        }
+      ],
+      "ejercicio": {
+        "tipo": "ordenar",
+        "instruccion": "Ordena estos pasos para facilitar una Retrospectiva basada en datos con GitHub Copilot:",
+        "elementos": [
+          "Facilitar la discusión del equipo sobre los datos (no las percepciones)",
+          "Ejecutar el prompt de informe de datos del sprint antes de la reunión",
+          "Documentar las 3 acciones de mejora con owners y fechas",
+          "Compartir el informe con el equipo al inicio de la retro",
+          "Transformar las notas con el prompt de plan de acción"
+        ],
+        "respuestaCorrecta": [
+          "Ejecutar el prompt de informe de datos del sprint antes de la reunión",
+          "Compartir el informe con el equipo al inicio de la retro",
+          "Facilitar la discusión del equipo sobre los datos (no las percepciones)",
+          "Transformar las notas con el prompt de plan de acción",
+          "Documentar las 3 acciones de mejora con owners y fechas"
+        ],
+        "feedback": "La clave: Copilot prepara los datos ANTES, tú facilitas la conversación DURANTE, y Copilot documenta el plan DESPUÉS. Tu rol como SM es la facilitación — Copilot se encarga del trabajo administrativo."
+      }
+    },
+    {
+      "id": "scrum-of-scrums",
+      "nombre": "Scrum of Scrums / PI Planning",
+      "icono": "Network",
+      "color": "#9333EA",
+      "duracion": "30-60 min / 2 días",
+      "cuando": "Semanal (Scrum of Scrums) / Quarterly (PI Planning)",
+      "definicion": "Coordinación entre múltiples equipos Scrum para alinear dependencias técnicas, resolver impedimentos cross-equipo, y planificar a nivel de programa.",
+      "painPoints": [
+        "Dependencias técnicas entre repos que se descubren tarde, cuando ya afectan el sprint",
+        "Difícil visibilidad del estado de múltiples equipos sin revisar cada repo manualmente",
+        "Duplicación de trabajo: dos equipos implementando la misma funcionalidad sin saberlo",
+        "PI Planning consume días en Excel/PowerPoint cuando las dependencias están en el código"
+      ],
+      "transformacion": "Copilot puede analizar múltiples repositorios simultáneamente, detectar dependencias técnicas entre equipos basándose en qué servicios, endpoints y módulos comparten, y generar un view consolidado del estado del programa. Lo que antes tomaba 2 horas de reunión de coordinación, Copilot lo hace en minutos.",
+      "impacto": "Organizaciones SAFe que usan Copilot en PI Planning detectan 60% más dependencias técnicas entre equipos y las resuelven antes del inicio del PI, reduciendo impedimentos críticos.",
+      "prompts": [
+        {
+          "id": "sos-1",
+          "titulo": "Detectar dependencias técnicas cross-equipo",
+          "tecnica": "context-aware",
+          "cuando": "Antes del Scrum of Scrums o PI Planning para mapear dependencias",
+          "prompt": "Analiza los issues activos del Sprint en los repositorios [REPO_1], [REPO_2] y [REPO_3].\n\nIdentifica dependencias técnicas cruzadas buscando:\n1. Issues que mencionan los mismos endpoints, APIs, servicios o módulos compartidos\n2. Issues que modifican schemas de base de datos compartidos\n3. Issues con labels o títulos que sugieren integración entre sistemas\n4. PRs que incluyen cambios en contratos de API (swagger/openapi)\n\nPara cada dependencia detectada, indica:\n- Equipo origen y equipo destino\n- Tipo de dependencia (técnica, de datos, de secuencia)\n- Nivel de riesgo (si equipo A no termina primero, equipo B se bloquea)\n- Sugerencia de coordinación",
+          "ejemplo": {
+            "input": "3 repos: frontend-app, api-gateway, auth-service con 35 issues activos en total",
+            "output": "**Dependencias cross-equipo detectadas:**\n\n🔴 **Crítica — Secuencia obligatoria:**\nEquipo Auth (auth-service #23: nuevo token JWT) → Equipo API (api-gateway #15: validación de tokens)\n→ api-gateway #15 no puede completarse hasta que auth-service #23 esté en staging\n→ Riesgo: bloqueo de 3-4 días si auth-service no entrega en los primeros 5 días del sprint\n→ Coordinación: auth-service debe priorizar #23 en los días 1-3\n\n⚠️ **Media — Contrato de API compartido:**\nEquipo Frontend (#67: nuevo formulario de pago) ↔ Equipo API (#31: endpoint /payments)\n→ El contrato del endpoint no está definido → ambos equipos están asumiendo interfaces distintas\n→ Coordinación: reunión de 30 min para definir contrato antes de iniciar ambos issues\n\n✅ **Informativa:**\nEquipo Frontend (#42) y Equipo API (#28) modifican la misma tabla `users`\n→ No es bloqueante pero deben coordinar el orden de las migraciones"
+          }
+        },
+        {
+          "id": "sos-2",
+          "titulo": "Estado consolidado del programa (todos los equipos)",
+          "tecnica": "output-structure",
+          "cuando": "Para el Scrum of Scrums semanal o el reporte de estado del programa",
+          "prompt": "Genera un resumen de estado del programa para el Scrum of Scrums de hoy.\n\nPara cada repositorio/equipo ([REPO_1], [REPO_2], [REPO_3]), proporciona:\n- Sprint Goal del sprint actual\n- % de completitud (issues Done vs total del sprint)\n- 1-2 impedimentos o riesgos activos\n- Dependencias pendientes con otros equipos\n\nFormato: tabla ejecutiva + sección de impedimentos que requieren acción cross-equipo.\nMáximo 1 página (para presentar en 10 minutos).",
+          "ejemplo": {
+            "input": "3 equipos en Sprint 11 con repos frontend, api y auth",
+            "output": "**Estado del Programa — Sprint 11 (Día 6/10)**\n\n| Equipo | Sprint Goal | Avance | Riesgos |\n|---|---|---|---|\n| Frontend | Dashboard enterprise | 65% (7/11 issues) | Bloqueado por api-gateway #15 |\n| API Gateway | Endpoints v2 | 80% (8/10 issues) | Auth service no entregó JWT aún |\n| Auth Service | OAuth enterprise | 45% (4/9 issues) | ⚠️ Estimación original muy optimista |\n\n**Impedimentos cross-equipo (requieren acción hoy):**\n\n🔴 Auth Service está al 45% y Frontend lo necesita para el día 8\n→ Opciones: (1) Auth Service hace pair programming con soporte de API team, (2) Frontend usa mock del token para avanzar en paralelo\n→ Decisión requerida: SM de Auth + SM de Frontend + RTE\n\n⚠️ Contrato de API para pagos aún no acordado entre Frontend y API\n→ Acción: Reunión de 30 min hoy a las 15:00 para definir contrato"
+          }
+        }
+      ],
+      "ejercicio": {
+        "tipo": "simulador",
+        "instruccion": "Tienes Scrum of Scrums en 30 minutos. ¿Cuál sería tu primer prompt a Copilot para prepararte?",
+        "elementos": [
+          "¿Cómo están los equipos?",
+          "Genera un resumen de estado del programa para el Scrum of Scrums de hoy, mostrando para cada repositorio: Sprint Goal, % de avance, impedimentos activos y dependencias pendientes entre equipos. Formato tabla ejecutiva.",
+          "¿Qué issues están abiertos?",
+          "Resume los commits de todos los repos"
+        ],
+        "respuestaCorrecta": ["Genera un resumen de estado del programa para el Scrum of Scrums de hoy, mostrando para cada repositorio: Sprint Goal, % de avance, impedimentos activos y dependencias pendientes entre equipos. Formato tabla ejecutiva."],
+        "feedback": "Exacto. El prompt efectivo para el SoS especifica: el contexto (todos los repos), el formato exacto (tabla ejecutiva), el foco correcto (impedimentos y dependencias, no solo avance) y la urgencia implícita (hoy). En menos de 1 minuto tienes la agenda de la reunión."
+      }
+    }
+  ]
+}

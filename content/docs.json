@@ -1,0 +1,211 @@
+{
+  "id": 3,
+  "slug": "docs",
+  "titulo": "Documentación Técnica",
+  "subtitulo": "Generada con GitHub Copilot",
+  "duracion": "18 min",
+  "descripcion": "Aprende a usar GitHub Copilot para generar documentación técnica profesional en segundos: READMEs, ADRs, changelogs, working agreements y más.",
+  "color": "#059669",
+  "colorAccent": "#F97316",
+  "tipos": [
+    {
+      "id": "readme",
+      "nombre": "README.md",
+      "icono": "BookOpen",
+      "color": "#003DA5",
+      "descripcion": "Documentación de entrada a un repositorio. Primera impresión del proyecto para nuevos developers y stakeholders.",
+      "cuandoUsarlo": "Al crear un nuevo repo, al hacer onboarding de un developer, o cuando el README existente está desactualizado.",
+      "prompts": [
+        {
+          "id": "readme-1",
+          "titulo": "Generar README completo desde el código",
+          "tecnica": "context-aware",
+          "cuando": "Para crear o regenerar el README de un repositorio desde cero",
+          "prompt": "@workspace Genera un README.md profesional para este proyecto en español. Incluye las siguientes secciones:\n\n1. **Descripción** — qué hace el proyecto y para quién es (2-3 oraciones)\n2. **Stack tecnológico** — detectado del package.json y archivos de configuración\n3. **Requisitos** — versiones de Node, dependencias del sistema\n4. **Instalación** — paso a paso para que el proyecto corra localmente\n5. **Variables de entorno** — lista de todas las variables en .env.example si existe\n6. **Estructura del proyecto** — árbol de carpetas principales con descripción de cada una\n7. **Scripts disponibles** — comandos de npm/yarn con descripción\n8. **Cómo contribuir** — flujo de trabajo (gitflow, convenciones de commits, PR process)\n9. **Contacto y licencia**\n\nUsa badges de shields.io para versión de Node, licencia y estado del CI si detectas GitHub Actions.",
+          "ejemplo": {
+            "input": "Repositorio con Next.js 16, TypeScript, Tailwind, Prisma, archivo .env.example",
+            "output": "# Portal de Gestión — SII Group\n\n![Node Version](https://img.shields.io/badge/node-22.x-green) ![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue) ![License](https://img.shields.io/badge/license-MIT-orange)\n\nPortal web para la gestión interna de proyectos y equipos de SII Group Chile. Permite a los equipos Scrum gestionar sprints, reportes e incidentes desde una interfaz unificada.\n\n## Stack\n- **Framework:** Next.js 16 (App Router)\n- **Lenguaje:** TypeScript 5.3\n- **Estilos:** Tailwind CSS v4\n- **Base de datos:** PostgreSQL + Prisma ORM\n- **Auth:** NextAuth.js con OAuth Google\n\n## Instalación\n```bash\ngit clone [repo-url]\ncd portal-sii\nnpm install\ncp .env.example .env.local\n# Configurar variables en .env.local\nnpx prisma migrate dev\nnpm run dev\n```\n\n## Variables de Entorno\n| Variable | Descripción | Requerida |\n|---|---|---|\n| DATABASE_URL | URL de PostgreSQL | ✅ |\n| NEXTAUTH_SECRET | Secret para JWT sessions | ✅ |\n| GOOGLE_CLIENT_ID | OAuth Google Client ID | ✅ |"
+          }
+        },
+        {
+          "id": "readme-2",
+          "titulo": "Agregar diagrama de arquitectura al README",
+          "tecnica": "output-structure",
+          "cuando": "Para documentar visualmente cómo se relacionan los módulos del proyecto",
+          "prompt": "@workspace Analiza la estructura del proyecto y genera una sección 'Arquitectura' para el README.\n\nIncluye:\n1. Un diagrama Mermaid que muestre los principales módulos y cómo se comunican entre sí\n2. Una descripción de 2-3 líneas por módulo: qué hace y su responsabilidad\n3. El flujo de una request típica de usuario (desde la UI hasta la base de datos)\n\nSi detectas patrones de arquitectura (MVC, hexagonal, etc.), nómbralos explícitamente.",
+          "ejemplo": {
+            "input": "Proyecto Next.js con app/, lib/, components/, services/ y types/",
+            "output": "## Arquitectura\n\nEl proyecto sigue una arquitectura en capas basada en Next.js App Router:\n\n```mermaid\ngraph TD\n  A[Usuario] --> B[App Router - Páginas]\n  B --> C[Server Components]\n  B --> D[Client Components]\n  C --> E[Services Layer]\n  D --> E\n  E --> F[Prisma ORM]\n  E --> G[External APIs]\n  F --> H[(PostgreSQL)]\n```\n\n**Responsabilidades por capa:**\n- `app/` — Routing, layouts y páginas (Server/Client Components)\n- `lib/services/` — Lógica de negocio y acceso a datos\n- `components/` — UI reutilizable (Atomic Design)\n- `types/` — Contratos TypeScript compartidos"
+          }
+        }
+      ],
+      "plantilla": "# [Nombre del Proyecto]\n\n![Badges aquí]\n\n[Descripción breve: qué hace y para quién]\n\n## Stack\n\n## Instalación\n\n## Variables de Entorno\n\n## Scripts\n\n## Arquitectura\n\n## Contribuir\n\n## Licencia"
+    },
+    {
+      "id": "adr",
+      "nombre": "ADR (Architecture Decision Records)",
+      "icono": "FileText",
+      "color": "#7C3AED",
+      "descripcion": "Registro permanente de las decisiones arquitectónicas importantes tomadas por el equipo, con su contexto y consecuencias.",
+      "cuandoUsarlo": "Cuando el equipo elige una tecnología, patrón, o enfoque arquitectónico que afectará el proyecto a largo plazo. Especialmente útil para decisiones que serán cuestionadas en el futuro.",
+      "prompts": [
+        {
+          "id": "adr-1",
+          "titulo": "Crear ADR desde una decisión técnica",
+          "tecnica": "output-structure",
+          "cuando": "Después de tomar una decisión arquitectónica importante en la retro o en diseño técnico",
+          "prompt": "Crea un Architecture Decision Record (ADR) en formato estándar para documentar la siguiente decisión técnica.\n\n**Formato del ADR:**\n- Número y título: ADR-[N]: [Título descriptivo]\n- Estado: Accepted / Proposed / Deprecated\n- Fecha: [hoy]\n- Contexto: el problema o necesidad que motivó la decisión\n- Opciones consideradas: al menos 3 alternativas evaluadas\n- Decisión: la opción elegida y por qué\n- Consecuencias positivas: qué ganamos con esta decisión\n- Consecuencias negativas / trade-offs: qué sacrificamos o aceptamos\n- Links relacionados: PRs, issues, o ADRs relacionados\n\n**Decisión a documentar:**\n[DESCRIBIR LA DECISIÓN TÉCNICA AQUÍ]",
+          "ejemplo": {
+            "input": "Decidimos usar Zustand en lugar de Redux para el estado global del frontend",
+            "output": "# ADR-007: Gestión de estado con Zustand en lugar de Redux\n\n**Estado:** Accepted | **Fecha:** 2025-11-15 | **Autor:** @carlos\n\n## Contexto\nEl equipo necesitaba una solución de estado global para el simulador de prompts y la navegación entre módulos. El proyecto escala a 3 módulos con estado compartido entre componentes no relacionados en el árbol.\n\n## Opciones Consideradas\n1. **Redux Toolkit** — solución más completa, mayor ecosistema, mayor boilerplate\n2. **Zustand** — ligero (~1KB), sin boilerplate, API simple basada en hooks\n3. **Context API de React** — nativo, sin dependencias, pero re-renders no optimizados\n\n## Decisión\nZustand. El proyecto no requiere las capacidades avanzadas de Redux (DevTools avanzados, middleware complejo, time-travel). La simplicidad de Zustand reduce el tiempo de desarrollo y la curva de aprendizaje para el equipo.\n\n## Consecuencias\n✅ **Positivas:** Bundle 10x más pequeño que Redux, código más simple, fácil de testear\n⚠️ **Trade-offs:** Menos DevTools que Redux, equipo debe aprender API de Zustand\n\n## Links\n- PR #234 donde se implementa\n- [Comparativa técnica en Notion]()"
+          }
+        },
+        {
+          "id": "adr-2",
+          "titulo": "Detectar decisiones sin documentar desde el historial de PRs",
+          "tecnica": "context-aware",
+          "cuando": "Para hacer un audit de decisiones importantes que nunca se documentaron",
+          "prompt": "@workspace Revisa el historial de PRs mergeados en los últimos 3 meses y busca decisiones arquitectónicas que se tomaron implícitamente pero nunca se documentaron en ADRs.\n\nBusca:\n1. PRs con cambios significativos en estructura de carpetas o capas\n2. PRs que cambian o introducen librerías importantes (frameworks, ORMs, state managers)\n3. Discusiones largas en code review donde se debatió el enfoque (más de 5 comentarios)\n4. Cambios que rompen patrones existentes y establecen uno nuevo\n\nPara cada decisión detectada, genera un borrador de ADR con la información disponible en el PR y sus comentarios. Marca como [NECESITA VALIDACIÓN] lo que no puedas inferir con certeza.",
+          "ejemplo": {
+            "input": "50 PRs mergeados en los últimos 90 días",
+            "output": "**Decisiones sin documentar detectadas:**\n\n**1. Migración de Pages Router a App Router (PR #198, hace 2 meses)**\nBorrador ADR generado: El cambio afecta toda la estructura de routing. La discusión del PR indica que se eligió App Router por Server Components y mejor performance en SEO, pero no hay ADR formal.\n[NECESITA VALIDACIÓN]: ¿Se evaluó Pages Router como alternativa o fue decisión unilateral?\n\n**2. Introducción de Prisma como ORM (PR #145, hace 3 meses)**\nBorrador ADR generado: Se pasó de queries SQL raw a Prisma. El PR no documenta por qué no se eligió TypeORM o Drizzle.\n[NECESITA VALIDACIÓN]: ¿Cuál fue la razón específica para elegir Prisma sobre las alternativas?\n\n**Recomendación:** Organizar una sesión de 30 minutos con el equipo para validar y completar estos 2 ADRs antes de que los autores originales ya no estén."
+          }
+        }
+      ],
+      "plantilla": "# ADR-[N]: [Título]\n\n**Estado:** Accepted | **Fecha:** [YYYY-MM-DD] | **Autor:** @[username]\n\n## Contexto\n[El problema o necesidad]\n\n## Opciones Consideradas\n1. Opción A — pros/cons\n2. Opción B — pros/cons\n3. Opción C — pros/cons\n\n## Decisión\n[La opción elegida y el razonamiento principal]\n\n## Consecuencias\n✅ Positivas:\n⚠️ Trade-offs:\n\n## Links\n- PR relacionado:\n- Issues relacionados:"
+    },
+    {
+      "id": "changelog",
+      "nombre": "CHANGELOG.md / Release Notes",
+      "icono": "Tag",
+      "color": "#059669",
+      "descripcion": "Registro versionado de todos los cambios del proyecto, legible por usuarios y developers.",
+      "cuandoUsarlo": "Al cerrar cada sprint o al publicar una nueva versión del producto. El SM puede generarlo automáticamente desde los PRs mergeados.",
+      "prompts": [
+        {
+          "id": "cl-1",
+          "titulo": "Generar CHANGELOG desde PRs mergeados",
+          "tecnica": "output-structure",
+          "cuando": "Al finalizar el sprint o al preparar un release",
+          "prompt": "@workspace Genera una entrada para el CHANGELOG.md siguiendo el formato 'Keep a Changelog' (keepachangelog.com) para la versión [X.Y.Z].\n\nExtrae la información de los PRs mergeados en el sprint actual. Clasifica en:\n- **Added** — nuevas funcionalidades para el usuario\n- **Changed** — cambios en funcionalidades existentes\n- **Fixed** — corrección de bugs\n- **Removed** — funcionalidades eliminadas\n- **Security** — correcciones de seguridad\n- **Deprecated** — funcionalidades que serán eliminadas próximamente\n\nReglas:\n- Lenguaje de usuario final, no técnico\n- Cada ítem inicia con un verbo en infinitivo (Agregar, Corregir, Eliminar)\n- Incluir número de PR entre paréntesis al final de cada ítem\n- Omitir refactors y cambios de infraestructura invisibles para el usuario",
+          "ejemplo": {
+            "input": "PRs del Sprint 11: #234 OAuth, #235 bug filtros fecha, #237 export PDF, #240 fix loading, #242 refactor auth interno",
+            "output": "## [2.4.0] — 2025-11-28\n\n### Added\n- Agregar autenticación con cuenta corporativa (Google/Microsoft OAuth) (#234)\n- Agregar exportación de reportes a formato PDF (#237)\n\n### Fixed\n- Corregir filtros de fecha que mostraban resultados incorrectos en horario de verano (#235)\n- Corregir spinner de carga infinita en dashboard con conexión lenta (#240)\n\n### Security\n- Rotar tokens de sesión al cambiar contraseña para prevenir session hijacking (#234)"
+          }
+        },
+        {
+          "id": "cl-2",
+          "titulo": "Generar sección Unreleased desde commits recientes",
+          "tecnica": "context-aware",
+          "cuando": "Para mantener el CHANGELOG actualizado continuamente durante el sprint",
+          "prompt": "@workspace Revisa los commits y PRs mergeados desde el último tag de versión en el repositorio.\n\nGenera la sección [Unreleased] del CHANGELOG.md con todos los cambios que aún no tienen número de versión asignado.\n\nComparando con el CHANGELOG.md existente #CHANGELOG.md, identifica qué cambios nuevos no están documentados aún y agrégalos con el formato correcto de Keep a Changelog.",
+          "ejemplo": {
+            "input": "Último tag: v2.3.1, 15 commits nuevos desde entonces",
+            "output": "## [Unreleased]\n\n### Added\n- Agregar modo oscuro en toda la plataforma (PR #248)\n- Agregar notificaciones push para alertas críticas (PR #251)\n\n### Changed\n- Actualizar diseño del header con nueva identidad visual (PR #246)\n\n### Fixed\n- Corregir error en formulario de registro en Safari iOS 17 (PR #249)"
+          }
+        }
+      ],
+      "plantilla": "# Changelog\n\nTodas las notas de cambios de este proyecto.\n\nEl formato está basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).\n\n## [Unreleased]\n\n### Added\n\n### Changed\n\n### Fixed\n\n## [X.Y.Z] — YYYY-MM-DD\n\n### Added\n- ..."
+    },
+    {
+      "id": "working-agreements",
+      "nombre": "Working Agreements / DoD",
+      "icono": "CheckSquare",
+      "color": "#F97316",
+      "descripcion": "Acuerdos explícitos del equipo sobre cómo trabajan juntos: comunicación, estándares de código, proceso de review y definición de 'listo'.",
+      "cuandoUsarlo": "Al formar un nuevo equipo, al incorporar developers, o cuando hay conflictos recurrentes de proceso que necesitan ser formalizados.",
+      "prompts": [
+        {
+          "id": "wa-1",
+          "titulo": "Generar Working Agreement inicial",
+          "tecnica": "few-shot",
+          "cuando": "Para estructurar los acuerdos de un equipo nuevo o actualizar los existentes",
+          "prompt": "Genera un Working Agreement completo para un equipo de desarrollo Scrum. El documento debe cubrir:\n\n**Sección 1: Horarios y disponibilidad**\n- Horarios core de trabajo sincrónico\n- Política de respuesta a mensajes (Slack, email)\n- Manejo de vacaciones y ausencias\n\n**Sección 2: Ceremonias**\n- Horarios fijos de las ceremonias\n- Política de puntualidad y ausencias a ceremonias\n- Dueño de cada ceremonia\n\n**Sección 3: Desarrollo y código**\n- Convenciones de nombres de branches (ej: feature/[issue-id]-descripcion)\n- Formato de commits (Conventional Commits)\n- Tamaño máximo de PRs (líneas de código)\n- Tiempo máximo para code review (SLA)\n\n**Sección 4: Comunicación**\n- Canal oficial para cada tipo de mensaje\n- Política de interrupción (¿cuándo está bien escribirle a alguien directamente?)\n- Cómo se reportan los impedimentos\n\n**Datos del equipo:**\n[TAMAÑO DEL EQUIPO, ZONA HORARIA, HERRAMIENTAS QUE USAN]",
+          "ejemplo": {
+            "input": "Equipo de 5 developers + SM + PO, zona horaria CLT, herramientas: Slack, GitHub, Jira",
+            "output": "# Working Agreement — Equipo Alpha (Nov 2025)\n\n## Horarios y Disponibilidad\n- **Horario core:** Lunes a Viernes 10:00-17:00 CLT (todos disponibles para sincronizar)\n- **Respuesta Slack:** Máximo 2 horas en horario core; fuera de horario al día siguiente\n- **Vacaciones:** Avisar con 5 días de anticipación al SM y al equipo en canal #team-alpha\n\n## Ceremonias\n| Ceremonia | Día/Hora | Duración máx. | Facilitador |\n|---|---|---|---|\n| Daily | L-V 10:00 | 15 min | SM |\n| Sprint Planning | Lunes 1er día | 3h | SM + PO |\n| Sprint Review | Viernes último día | 1h | PO |\n| Retro | Viernes último día | 1h | SM |\n\n**Asistencia:** Si no puedes asistir, avisar con 30 min de anticipación al SM.\n\n## Código\n- **Branches:** `feature/[id]-nombre`, `fix/[id]-nombre`, `chore/nombre`\n- **Commits:** Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`)\n- **PRs:** Máximo 400 líneas de código (cambios más grandes deben ser conversados)\n- **Code Review SLA:** Primera respuesta en máximo 24h hábiles\n- **Merge:** Solo después de 1 aprobación + CI verde\n\n## Comunicación\n- `#team-alpha` → discusiones de sprint, anuncios\n- `#tech-alpha` → discusiones técnicas, links, recursos\n- DM directo → urgente o sensible; DM en Slack para temas personales"
+          }
+        },
+        {
+          "id": "wa-2",
+          "titulo": "Generar Definition of Done completa",
+          "tecnica": "output-structure",
+          "cuando": "Para definir o actualizar los criterios de completitud del equipo",
+          "prompt": "Genera una Definition of Done (DoD) completa y detallada para un equipo de desarrollo web con TypeScript y React/Next.js.\n\nLa DoD debe cubrir criterios para:\n1. **Código:** calidad, convenciones, revisión\n2. **Testing:** cobertura mínima, tipos de tests requeridos\n3. **Documentación:** qué debe documentarse y dónde\n4. **Seguridad:** revisiones obligatorias\n5. **Accesibilidad:** estándares mínimos\n6. **Performance:** métricas mínimas\n7. **Revisión del PO:** validación de negocio\n8. **Deploy:** ambientes requeridos\n\nFormato: checklist en Markdown lista para incluir en los issues y PRs del equipo.",
+          "ejemplo": {
+            "input": "Equipo Next.js + TypeScript, con Playwright para E2E y Jest para unitarios",
+            "output": "## Definition of Done — Equipo Alpha\n\n### Código\n- [ ] Código en rama `main` mediante PR (no commits directos)\n- [ ] Mínimo 1 aprobación de code review\n- [ ] Sin conflictos de merge\n- [ ] TypeScript strict: 0 errores de tipo\n- [ ] ESLint: 0 warnings\n\n### Testing\n- [ ] Tests unitarios pasando (Jest): cobertura ≥80% en código nuevo\n- [ ] Tests de integración pasando si se modifica lógica de negocio\n- [ ] Tests E2E pasando (Playwright) para flujos críticos del usuario\n- [ ] Regresión: 0 tests previamente verdes ahora fallan\n\n### Documentación\n- [ ] JSDoc en funciones públicas de la capa de servicios\n- [ ] README actualizado si cambian instrucciones de instalación\n- [ ] ADR creado si se tomó una decisión arquitectónica\n\n### Seguridad\n- [ ] Sin secrets en el código (escaneado con git-secrets)\n- [ ] Inputs de usuario sanitizados\n- [ ] Dependencias sin vulnerabilidades críticas (npm audit)\n\n### Performance\n- [ ] Lighthouse Performance ≥85 en páginas modificadas\n- [ ] Imágenes optimizadas (WebP, lazy loading)\n\n### Accesibilidad\n- [ ] WCAG AA: contraste ≥4.5:1 en texto nuevo\n- [ ] Todos los inputs tienen label\n- [ ] Navegable por teclado\n\n### Validación de Negocio\n- [ ] Demostrado al PO en staging\n- [ ] PO dio su aprobación explícita\n\n### Deploy\n- [ ] Desplegado en staging sin errores\n- [ ] Variables de entorno documentadas"
+          }
+        }
+      ],
+      "plantilla": "# Working Agreement — Equipo [Nombre]\n**Versión:** 1.0 | **Fecha:** [fecha] | **Vigente hasta:** revisión en próxima retro\n\n## Horarios y Disponibilidad\n\n## Ceremonias\n\n## Estándares de Código\n\n## Comunicación\n\n## Definition of Done\n- [ ] ...\n\n## Última actualización\nRevisa este documento en cada retrospectiva."
+    },
+    {
+      "id": "onboarding",
+      "nombre": "Onboarding Guide",
+      "icono": "UserPlus",
+      "color": "#0369A1",
+      "descripcion": "Guía para que un nuevo developer pueda ser productivo en el menor tiempo posible.",
+      "cuandoUsarlo": "Cuando se incorpora un nuevo miembro al equipo. El SM es responsable de que la guía exista y esté actualizada.",
+      "prompts": [
+        {
+          "id": "on-1",
+          "titulo": "Crear Onboarding Guide desde el codebase",
+          "tecnica": "context-aware",
+          "cuando": "Para preparar la bienvenida de un nuevo developer",
+          "prompt": "@workspace Crea un Onboarding Guide completo en español para un nuevo developer que se une al equipo hoy. Detalla:\n\n**Día 1:**\n- Cómo clonar y configurar el proyecto (con los comandos exactos)\n- Variables de entorno necesarias y cómo obtenerlas\n- Cómo correr el proyecto localmente\n- Tools y extensiones de VS Code recomendadas (detectadas del .vscode/ si existe)\n\n**Primera semana:**\n- Los 3-5 archivos más importantes para entender la arquitectura\n- El flujo de trabajo de desarrollo (gitflow, cómo crear un branch, hacer un PR)\n- A quién preguntar sobre qué (proporciona nombres de los principales módulos y quién los conoce según el historial de commits)\n\n**Primer mes:**\n- Los 3 issues etiquetados como 'good-first-issue' actualmente disponibles\n- Cómo es el proceso de code review en el equipo\n- Links a documentación técnica relevante (ADRs, READMEs de módulos)\n\nCierra con una sección '¿Preguntas frecuentes?' con los 5 problemas de setup más comunes según los últimos issues de onboarding del repo.",
+          "ejemplo": {
+            "input": "Repositorio Next.js con 4 developers, issues etiquetados, .vscode/settings.json existente",
+            "output": "# Onboarding Guide — Portal SII Group\n**Bienvenido/a al equipo** 🎉\n\n## Día 1: Setup del entorno\n\n```bash\n# 1. Clonar el repositorio\ngit clone git@github.com:sii-group/portal.git\ncd portal\n\n# 2. Instalar dependencias\nnpm install\n\n# 3. Configurar variables de entorno\ncp .env.example .env.local\n# Pídele a @carlos las credenciales de desarrollo\n\n# 4. Correr el proyecto\nnpm run dev  # → http://localhost:3000\n```\n\n**Extensions de VS Code recomendadas** (incluidas en .vscode/):\n- Tailwind CSS IntelliSense\n- Prisma (para autocompletar el schema)\n- ESLint + Prettier\n\n## Primera semana: Entender la arquitectura\n\n**Archivos clave para leer en orden:**\n1. `README.md` — visión general y comandos\n2. `docs/adr/` — decisiones arquitectónicas importantes\n3. `app/layout.tsx` — estructura base de la app\n4. `lib/services/` — lógica de negocio central\n5. `prisma/schema.prisma` — modelo de datos\n\n**¿A quién preguntar sobre qué?**\n| Módulo | Experto |\n|---|---|\n| Auth y sesiones | @carlos (autor del 78% de commits en auth/) |\n| Dashboard y reportes | @maria |\n| Base de datos / Prisma | @sofia |\n\n## Primer mes: Tus primeras contribuciones\n\n**Good first issues disponibles:** #78, #82, #91\nEstán etiquetados como `good-first-issue` en GitHub.\n\n## FAQ — Problemas de setup más comunes\n1. **'Database connection refused'** → PostgreSQL no está corriendo. Ejecutar `docker compose up db`\n2. **'NEXTAUTH_SECRET is not set'** → Falta variable en .env.local\n3. **TypeScript errors al instalar** → Ejecutar `npm run type-check` para ver qué falta"
+          }
+        }
+      ],
+      "plantilla": "# Onboarding Guide — [Nombre del Proyecto]\n\n## Día 1: Setup\n```bash\n# comandos de instalación\n```\n\n## Primera semana: Arquitectura\n- Archivos clave:\n- A quién preguntar:\n\n## Primer mes: Contribuciones\n- Good first issues:\n- Proceso de PR:\n\n## FAQ\n1. ..."
+    },
+    {
+      "id": "postmortem",
+      "nombre": "Postmortem / Retro Notes",
+      "icono": "AlertTriangle",
+      "color": "#DC2626",
+      "descripcion": "Documentación de incidentes de producción y notas de retrospectiva. Convierte conversaciones efímeras en aprendizaje permanente del equipo.",
+      "cuandoUsarlo": "Después de cualquier incidente de producción (postmortem) o al cerrar una retrospectiva (retro notes). El SM es el responsable de que queden documentados.",
+      "prompts": [
+        {
+          "id": "pm-1",
+          "titulo": "Generar plantilla de postmortem desde un incidente",
+          "tecnica": "role-prompting",
+          "cuando": "En las primeras horas después de un incidente de producción",
+          "prompt": "Actúa como Site Reliability Engineer (SRE) documentando un postmortem. Crea un documento de postmortem completo con la siguiente información del incidente:\n\n**Secciones obligatorias:**\n1. **Resumen ejecutivo** — 3 líneas: qué pasó, cuánto duró, impacto en usuarios\n2. **Timeline** — cronología detallada en formato tabla: hora, evento, responsable\n3. **Impacto** — usuarios afectados, tiempo de inactividad, pérdida estimada\n4. **Causa raíz** — causa técnica + causa de proceso (¿por qué no se detectó antes?)\n5. **Resolución** — qué se hizo para resolver el incidente\n6. **Acciones de mejora** — máximo 5, con owner y fecha comprometida\n7. **Lecciones aprendidas** — qué haríamos diferente\n\n**Tono:** técnico pero constructivo. El postmortem es blameless — el objetivo es aprender, no culpar.\n\n**Datos del incidente:**\n[DESCRIBIR EL INCIDENTE AQUÍ]",
+          "ejemplo": {
+            "input": "Incidente: Caída del portal de reportes el 2025-11-20 durante 3 horas. Causa: deploy sin tests de integración en prod",
+            "output": "# Postmortem — Caída Portal de Reportes\n**Fecha:** 2025-11-20 | **Duración:** 3h 15min | **Severidad:** P1\n\n## Resumen Ejecutivo\nEl portal de reportes estuvo inaccesible el 20 de noviembre entre las 14:32 y las 17:47. El incidente fue causado por un deploy que introdujo un bug en el módulo de autenticación. 127 usuarios activos fueron afectados.\n\n## Timeline\n| Hora | Evento | Responsable |\n|---|---|---|\n| 14:30 | Deploy v2.4.1 a producción | CI/CD automático |\n| 14:32 | Alertas de error 500 en el portal | Monitoreo |\n| 14:35 | SM notificado por Slack | @devops |\n| 14:45 | Causa identificada: bug en auth.ts | @carlos |\n| 17:45 | Hotfix deployado y servicio restaurado | @carlos |\n\n## Causa Raíz\n**Técnica:** El PR #242 introdujo un cambio en la validación del token JWT sin actualizar los tests de integración. Los tests unitarios pasaron (mockeaban el token incorrectamente).\n**De proceso:** No existía un step de 'smoke test en staging' antes del deploy a producción.\n\n## Acciones de Mejora\n1. Agregar smoke tests post-deploy automáticos en staging y prod | Owner: @devops | Fecha: 2025-11-27\n2. Actualizar DoD para requerir tests de integración en cualquier cambio al módulo auth | Owner: SM | Fecha: 2025-11-22\n3. Review del proceso de deploy: agregar aprobación manual para deploys en viernes | Owner: SM + @devops | Fecha: 2025-11-25"
+          }
+        },
+        {
+          "id": "pm-2",
+          "titulo": "Transformar notas de retro en documento profesional",
+          "tecnica": "role-prompting",
+          "cuando": "Al cierre de cada retrospectiva para documentar permanentemente los acuerdos",
+          "prompt": "Actúa como Scrum Master documentando la retrospectiva del Sprint [NÚMERO]. Transforma las siguientes notas crudas de la sesión en un documento profesional y estructurado.\n\nEl documento debe incluir:\n1. **Metadatos:** Sprint, fecha, participantes, facilitador\n2. **Qué salió bien** — organizado por categoría (proceso, técnico, comunicación)\n3. **Qué no salió bien** — con análisis breve de la causa\n4. **Acciones de mejora** — SMART: específica, con owner, con fecha\n5. **Seguimiento de acciones anteriores** — ¿se cumplieron las del sprint pasado?\n6. **Estado de ánimo del equipo** (si se midió con alguna herramienta)\n\nAl final, genera un resumen de 3 líneas listo para compartir en el canal de Slack del equipo.\n\n**Notas crudas de la retro:**\n[PEGAR NOTAS AQUÍ]",
+          "ejemplo": {
+            "input": "Notas: 'la comunicación fue buena, tuvimos mucho trabajo no planificado, los deploys tardaron mucho, el planning estuvo mejor esta vez, pedro dice que no tiene tiempo para las reviews, los tests siguen fallando'",
+            "output": "# Retrospectiva Sprint 11\n**Fecha:** 2025-11-28 | **Facilitador:** SM María | **Participantes:** 6/6\n\n## ✅ Qué salió bien\n**Proceso:** El Sprint Planning mejoró significativamente — el equipo reportó más claridad en los issues desde el inicio.\n**Comunicación:** La comunicación general del equipo fue valorada positivamente.\n\n## ❌ Qué mejorar\n- **Trabajo no planificado:** Alta cantidad de hotfixes consumió ~6 SP de capacidad no estimada\n- **Tiempo de deploy:** El proceso de CI/CD tardó más de lo esperado en promedio\n- **Code Review:** @pedro indicó sobrecarga de reviews — desbalance en la distribución\n- **Calidad de tests:** Tests inestables siguen siendo un problema recurrente\n\n## 🎯 Acciones de Mejora (Top 3)\n1. **Distribuir reviews equitativamente** | SM asigna reviewer al crear el PR, no se auto-asigna | Owner: SM | Desde Sprint 12\n2. **Reducir flaky tests** | Dedicar 4h del Sprint 12 a identificar y estabilizar los 5 tests más inestables | Owner: @sofia | Sprint 12\n3. **Proceso deploy:** Investigar bottleneck en CI | Owner: @devops | Esta semana\n\n---\n**Slack summary:** Sprint 11 cerrado con buena dinámica de Planning. Trabajamos en 3 mejoras: distribución de reviews, estabilizar tests flaky, y acelerar el deploy. El equipo está comprometido. 💪"
+          }
+        }
+      ],
+      "plantilla": "# Postmortem / Retro — [Sprint/Incidente]\n**Fecha:** | **Duración incidente / Sprint:** | **Facilitador:**\n\n## Resumen\n\n## ✅ Qué salió bien\n\n## ❌ Qué mejorar\n\n## 🎯 Acciones\n| Acción | Owner | Fecha |\n|---|---|---|\n| | | |\n\n## Seguimiento acciones anteriores\n\n## Lecciones aprendidas"
+    }
+  ],
+  "ejercicio": {
+    "tipo": "simulador",
+    "instruccion": "El PO necesita la documentación del módulo de autenticación actualizada para mostrársela a un cliente mañana. ¿Cuál sería tu primer prompt a Copilot?",
+    "elementos": [
+      "Escribe documentación del módulo auth",
+      "@workspace Genera un README.md para el módulo de autenticación en src/auth/. Incluye: qué hace el módulo, los endpoints expuestos, el flujo de autenticación con un diagrama Mermaid, las variables de entorno requeridas, y cómo extender el módulo para agregar un nuevo provider OAuth.",
+      "¿Qué archivos están en src/auth/?",
+      "Documenta el código de autenticación"
+    ],
+    "respuestaCorrecta": ["@workspace Genera un README.md para el módulo de autenticación en src/auth/. Incluye: qué hace el módulo, los endpoints expuestos, el flujo de autenticación con un diagrama Mermaid, las variables de entorno requeridas, y cómo extender el módulo para agregar un nuevo provider OAuth."],
+    "feedback": "Perfecto. El prompt efectivo: usa @workspace para darle contexto del código real, especifica la ruta exacta del módulo, lista exactamente qué secciones incluir (incluyendo el diagrama Mermaid), y define el caso de uso (extensibilidad). En 30 segundos tienes documentación lista para un cliente."
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": 2,
+  "slug": "historias",
+  "titulo": "Historias de Usuario",
+  "subtitulo": "Con GitHub Issues + Gherkin + Copilot",
+  "duracion": "18 min",
+  "descripcion": "Aprende a facilitar la creación de historias de usuario de calidad y a usar GitHub Copilot para generar Gherkin, detectar problemas y acelerar el ciclo issue → código.",
+  "color": "#7C3AED",
+  "colorAccent": "#22C55E",
+  "rolSmExplicacion": {
+    "titulo": "¿Quién hace qué con las Historias de Usuario?",
+    "descripcion": "Las historias de usuario son una responsabilidad compartida. El SM no las redacta solo — facilita que sean de calidad.",
+    "diferencias": [
+      {
+        "rol": "Product Owner (PO)",
+        "responsabilidad": "Define el QUÉ y el PARA QUÉ. Escribe la historia desde la perspectiva del negocio. Es el dueño del valor.",
+        "color": "#003DA5"
+      },
+      {
+        "rol": "Scrum Master (SM)",
+        "responsabilidad": "Garantiza la CALIDAD del proceso. Facilita el refinamiento, valida INVEST, asegura que los criterios de aceptación estén claros ANTES del sprint. No redacta, pero sí cuestiona y mejora.",
+        "color": "#7C3AED"
+      },
+      {
+        "rol": "Developer",
+        "responsabilidad": "Define el CÓMO y estima el ESFUERZO. Valida que la historia sea técnicamente implementable. Escribe los step definitions del Gherkin.",
+        "color": "#059669"
+      }
+    ]
+  },
+  "conceptosClave": [
+    {
+      "nombre": "INVEST",
+      "descripcion": "6 criterios para validar si una historia está lista para el sprint",
+      "aplicacion": "I=Independent, N=Negotiable, V=Valuable, E=Estimable, S=Small, T=Testable. Una historia que no cumple todos es candidata para refinamiento."
+    },
+    {
+      "nombre": "Definition of Ready (DoR)",
+      "descripcion": "Lista de criterios mínimos para que un issue pueda entrar al Sprint Backlog",
+      "aplicacion": "Criterios de aceptación claros, estimada, sin dependencias bloqueantes, lo suficientemente pequeña para completarse en 1 sprint."
+    },
+    {
+      "nombre": "Definition of Done (DoD)",
+      "descripcion": "Lista de criterios que debe cumplir una historia para considerarse completada",
+      "aplicacion": "Código en main, PR aprobado, tests pasando, documentación actualizada, desplegado en staging, validado por PO."
+    },
+    {
+      "nombre": "Gherkin (Given/When/Then)",
+      "descripcion": "Lenguaje estructurado para escribir criterios de aceptación como escenarios de comportamiento",
+      "aplicacion": "SÍ aplica fuerte para Scrum Masters. GitHub Copilot lee los archivos .feature y genera automáticamente step definitions y código de tests. Una historia en Gherkin en el body del issue convierte a Copilot en un generador de código dirigido."
+    },
+    {
+      "nombre": "Copilot Workspace + Issues",
+      "descripcion": "Flujo completo: issue con Gherkin → Copilot Workspace → plan técnico → PR automático",
+      "aplicacion": "Cuando el SM asegura que el issue tiene Gherkin claro, Copilot Workspace puede proponer automáticamente el plan de implementación, crear el branch, y abrir el PR. La calidad del input (issue) determina la calidad del output (código)."
+    }
+  ],
+  "ejemplos": [
+    {
+      "nivel": "mala",
+      "etiqueta": "Rechazada — No entra al sprint",
+      "titulo": "Mejorar el login del sistema",
+      "contenido": "El usuario tiene problemas con el login. Hay que arreglarlo y mejorarlo.",
+      "problemas": [
+        "No tiene rol de usuario definido (¿qué usuario?)",
+        "'Mejorar' y 'arreglar' son verbos sin definición concreta",
+        "Sin criterios de aceptación — el dev no sabe cuándo está 'listo'",
+        "Sin estimación posible — nadie sabe el alcance real",
+        "Puede ser una épica completa disfrazada de historia"
+      ]
+    },
+    {
+      "nivel": "buena",
+      "etiqueta": "Aprobada con condiciones",
+      "titulo": "Recuperar contraseña por email",
+      "contenido": "Como usuario registrado, quiero poder recuperar mi contraseña olvidada para poder volver a acceder a mi cuenta.\n\nCriterios de aceptación:\n- Puedo ingresar mi email en una página de recuperación\n- Recibo un email con un link de recuperación\n- El link me permite ingresar una nueva contraseña\n- El link expira después de cierto tiempo\n\nDefinition of Done:\n- Funcionalidad implementada\n- Tests creados\n- Code review aprobado",
+      "mejoras": [
+        "✅ Tiene estructura 'Como [rol] quiero [acción] para [beneficio]'",
+        "✅ Criterios de aceptación en lenguaje de usuario",
+        "✅ DoD definida",
+        "⚠️ Los criterios son vagos: '¿cuánto tiempo expira el link?', '¿qué pasa si el email no existe?'",
+        "⚠️ Falta el edge case de seguridad anti-enumeración",
+        "⚠️ Sin Gherkin — Copilot no puede leerla para generar código"
+      ]
+    },
+    {
+      "nivel": "excelente",
+      "etiqueta": "Lista para el sprint",
+      "titulo": "[AUTH-45] Recuperación de contraseña por email",
+      "contenido": "## Historia de Usuario\nComo usuario registrado\nQuiero recuperar mi contraseña cuando la olvido\nPara poder acceder a mi cuenta sin necesidad de contactar soporte\n\n## Criterios de Aceptación\n\n```gherkin\nFeature: Recuperación de contraseña\n\n  Scenario: Solicitud exitosa de recuperación\n    Given que soy un usuario registrado con email \"usuario@sii.cl\"\n    And estoy en la página /login\n    When hago click en \"Olvidé mi contraseña\"\n    And ingreso mi email \"usuario@sii.cl\"\n    And hago click en \"Enviar instrucciones\"\n    Then recibo un email con un link de recuperación en menos de 2 minutos\n    And el link expira en exactamente 24 horas\n    And el link solo puede usarse una vez\n\n  Scenario: Email no registrado (protección anti-enumeración)\n    Given que no existo como usuario registrado\n    When intento recuperar mi contraseña con \"noexisto@ejemplo.com\"\n    Then veo el mensaje \"Si este email está registrado, recibirás las instrucciones\"\n    But no se envía ningún email al sistema\n\n  Scenario: Link expirado\n    Given que tengo un link de recuperación de hace más de 24 horas\n    When intento acceder al link\n    Then veo \"Este enlace ha expirado. Solicita uno nuevo.\"\n    And soy redirigido a /forgot-password\n    And el link queda invalidado en la base de datos\n\n  Scenario: Nueva contraseña exitosa\n    Given que tengo un link válido de recuperación\n    When ingreso una nueva contraseña que cumple los requisitos\n    And confirmo la contraseña\n    Then mi contraseña es actualizada\n    And el link queda invalidado\n    And soy redirigido al login con el mensaje \"Contraseña actualizada exitosamente\"\n```\n\n## Definition of Ready\n- [x] Criterios de aceptación en Gherkin completos\n- [x] Estimada en refinement: 8 SP\n- [x] Proveedor de email definido: SendGrid\n- [x] Sin dependencias bloqueantes\n\n## Definition of Done\n- [ ] Código en rama main via PR aprobado\n- [ ] Tests unitarios e integración pasando (coverage >80%)\n- [ ] Documentación del endpoint POST /auth/forgot-password\n- [ ] Validado por PO en staging\n- [ ] Sin issues de seguridad en SAST scan",
+      "mejoras": [
+        "✅ Rol, acción y beneficio claros",
+        "✅ 4 escenarios Gherkin que cubren happy path + 3 edge cases",
+        "✅ Criterios medibles y específicos (24h, 1 vez, <2 min)",
+        "✅ Considera seguridad (anti-enumeración)",
+        "✅ DoR y DoD explícitas",
+        "✅ Copilot puede leer el Gherkin y proponer el plan técnico completo"
+      ]
+    }
+  ],
+  "prompts": [
+    {
+      "id": "hu-1",
+      "titulo": "Facilitar refinamiento de una historia",
+      "tecnica": "role-prompting",
+      "cuando": "Durante el Backlog Refinement para mejorar la calidad de una historia",
+      "prompt": "Actúa como Scrum Master facilitando un Backlog Refinement. Analiza la siguiente historia de usuario y:\n\n1. Evalúa si cumple el criterio INVEST (puntúa cada dimensión del 1-2 y explica)\n2. Identifica qué información falta para poder estimarla correctamente\n3. Detecta si es una épica disfrazada de historia (demasiado grande para 1 sprint)\n4. Sugiere preguntas que el SM debería hacerle al PO para clarificar ambigüedades\n5. Reescribe la historia mejorada con: título claro, estructura 'Como/Quiero/Para', y al menos 3 criterios de aceptación en Gherkin\n\n**Historia a analizar:**\n[PEGAR HISTORIA AQUÍ]",
+      "ejemplo": {
+        "input": "Historia: 'Como usuario quiero poder ver mis datos para tomar mejores decisiones'",
+        "output": "**Evaluación INVEST:**\nI: ✅ Independiente | N: ⚠️ Muy vaga (negociable pero indefinible) | V: ✅ Tiene valor | E: ❌ Inestimable sin más contexto | S: ❌ Podría ser una épica | T: ❌ Sin criterios testables\nPuntaje: 2.5/6 — Necesita refinamiento\n\n**Preguntas para el PO:**\n- ¿Qué datos específicamente? ¿Todos sus datos personales, datos de uso, reportes?\n- ¿Desde qué pantalla accede?\n- ¿En qué formato? ¿Tabla, gráfico, dashboard?\n- ¿Hay filtros o búsqueda?\n\n**Historia mejorada:**\n```gherkin\nFeature: Vista de historial de actividad personal\n\n  Scenario: Ver actividad del mes actual\n    Given que soy un usuario autenticado\n    When accedo a la sección 'Mi Cuenta > Actividad'\n    Then veo una lista de mis últimas 50 acciones con: fecha, tipo de acción, resultado\n    And puedo filtrar por rango de fechas\n    And puedo exportar la lista a CSV\n```"
+      }
+    },
+    {
+      "id": "hu-2",
+      "titulo": "Detectar smells en un backlog completo",
+      "tecnica": "few-shot",
+      "cuando": "Para hacer un audit de calidad del Product Backlog antes del refinement",
+      "prompt": "Eres un QA Lead revisando la calidad del Product Backlog antes del Sprint Planning.\n\nAnaliza las siguientes historias e identifica 'user story smells' — señales de que una historia está mal escrita:\n\n**Smells a detectar:**\n- 🔴 Épica disfrazada: demasiado grande para 1 sprint\n- 🔴 Sin valor de negocio: solución técnica sin describir el beneficio al usuario\n- 🔴 Sin criterios testables: imposible saber cuándo está 'lista'\n- ⚠️ Criterios técnicos: los criterios de aceptación describen implementación, no comportamiento\n- ⚠️ Dependencia oculta: no puede completarse sin otra historia\n- ⚠️ Ambigüedad: palabras como 'mejorar', 'optimizar', 'arreglar' sin especificación\n\nPara cada smell: indica la historia, el tipo de smell, la severidad (Alta/Media) y la corrección sugerida.\n\n**Backlog a analizar:**\n[PEGAR LISTA DE HISTORIAS]",
+      "ejemplo": {
+        "input": "Historias: (1) Refactorizar la base de datos, (2) Como admin quiero gestionar todo el sistema, (3) Mejorar el rendimiento",
+        "output": "**Audit de User Story Smells:**\n\n**Historia 1: 'Refactorizar la base de datos'**\n🔴 Smell: Sin valor de negocio + Sin criterios testables\nSeveridad: Alta\nCorreción: Esta es una tarea técnica, no una historia de usuario. Conviértela en: 'Como usuario, quiero que el dashboard cargue en menos de 2 segundos para no perder tiempo esperando' y agrega la refactorización como subtarea técnica interna.\n\n**Historia 2: 'Como admin quiero gestionar todo el sistema'**\n🔴 Smell: Épica disfrazada + Ambigüedad extrema\nSeveridad: Alta\nCorreción: Descomponer en historias específicas: gestionar usuarios, gestionar permisos, gestionar configuraciones, gestionar contenidos. Cada una es una historia separable.\n\n**Historia 3: 'Mejorar el rendimiento'**\n🔴 Smell: Ambigüedad + Sin criterios testables\nSeveridad: Alta\nCorreción: Especificar: ¿qué pantalla?, ¿de cuánto a cuánto mejora?, ¿cómo se mide? Ejemplo correcto: 'La página de reportes debe cargar en menos de 3 segundos en una conexión de 10Mbps'"
+      }
+    },
+    {
+      "id": "hu-3",
+      "titulo": "Generar Gherkin desde criterios en lenguaje natural",
+      "tecnica": "output-structure",
+      "cuando": "Para convertir criterios informales en Gherkin listo para Copilot",
+      "prompt": "Convierte los siguientes criterios de aceptación escritos en lenguaje natural al formato Gherkin (Feature/Background/Scenario/Given/When/Then/And/But).\n\n**Reglas:**\n1. El lenguaje debe ser desde la perspectiva del usuario, no técnico\n2. Incluye el happy path + al menos 2 edge cases importantes\n3. Incluye los escenarios de error más comunes\n4. Usa Background si hay condiciones comunes a todos los escenarios\n5. Los steps deben ser reutilizables (evitar steps muy específicos con datos hardcodeados)\n6. Agrega un comentario # con la técnica de test recomendada para cada scenario (unitario/integración/E2E)\n\n**Historia:**\n[NOMBRE DE LA HISTORIA]\n\n**Criterios actuales:**\n[PEGAR CRITERIOS EN LENGUAJE NATURAL]",
+      "ejemplo": {
+        "input": "Historia: Login con OAuth\nCriterios: el usuario puede logearse con Google, si falla debe ver un error, si tiene cuenta existente la vincula",
+        "output": "```gherkin\nFeature: Autenticación con OAuth (Google)\n  Como usuario de la plataforma\n  Quiero poder iniciar sesión con mi cuenta de Google\n  Para no tener que recordar una contraseña adicional\n\n  Background:\n    Given que estoy en la página /login\n    And el botón 'Continuar con Google' está visible\n\n  # Test: E2E (Cypress/Playwright)\n  Scenario: Login exitoso con cuenta Google nueva\n    When hago click en 'Continuar con Google'\n    And selecciono mi cuenta 'usuario@sii.cl' en el popup de Google\n    And Google autoriza el acceso\n    Then se crea mi cuenta automáticamente con los datos de Google\n    And soy redirigido al dashboard\n    And veo 'Bienvenido, [Mi nombre]' en el header\n\n  # Test: E2E\n  Scenario: Login con cuenta existente (vinculación)\n    Given que ya tengo una cuenta con el email 'usuario@sii.cl'\n    When me autentico con Google usando 'usuario@sii.cl'\n    Then mi sesión se vincula a la cuenta existente\n    And no se crea una cuenta duplicada\n\n  # Test: integración\n  Scenario: Error en autorización de Google\n    When hago click en 'Continuar con Google'\n    And cancelo el popup de Google\n    Then veo 'No se pudo completar el acceso con Google. Intenta de nuevo.'\n    And sigo en la página /login\n    And no se crea ninguna sesión\n```"
+      }
+    }
+  ],
+  "ejercicio": {
+    "tipo": "clasificar",
+    "instruccion": "Clasifica estas historias: ¿cuál está Lista para el sprint (DoR cumplida) y cuál necesita Refinamiento?",
+    "elementos": [
+      "Como usuario quiero ver mis datos para tomar decisiones",
+      "Como supervisor, quiero filtrar el listado de incidentes por fecha y estado para priorizar mi revisión diaria, con resultados en menos de 2 segundos",
+      "Implementar microservicios en la arquitectura",
+      "Como auditor, quiero exportar el log de accesos del último mes a CSV, para cumplir los requerimientos de auditoría ISO 27001"
+    ],
+    "respuestaCorrecta": [
+      "Como supervisor, quiero filtrar el listado de incidentes por fecha y estado para priorizar mi revisión diaria, con resultados en menos de 2 segundos",
+      "Como auditor, quiero exportar el log de accesos del último mes a CSV, para cumplir los requerimientos de auditoría ISO 27001"
+    ],
+    "feedback": "Las historias listas tienen: rol concreto, acción específica, beneficio de negocio cuantificable o con contexto real. Las otras son vagas o técnicas — no pasan el DoR y no deben entrar al sprint."
+  }
+}
