@@ -24,7 +24,7 @@ export default function Navbar() {
             alt="SII Group Chile"
             width={120}
             height={40}
-            className="h-8 w-auto object-contain"
+            className="h-10 w-auto object-contain"
             priority
           />
           <span className="hidden sm:block text-xs font-semibold text-muted border-l border-border pl-3 leading-tight">
